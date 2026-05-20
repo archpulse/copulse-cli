@@ -289,14 +289,31 @@ function buildSnapshotFromHashes(
 			isGodFile: false,
 		});
 	}
+	
+	const { edges, graph, circularDependencies } = buildGraph(fileNodes, dir);
 
-	const { edges, graph } = buildGraph(fileNodes, dir);
+	// Calculate Hotspots (v2)
+	const hotspots = fileNodes
+		.map(f => ({
+			path: f.relativePath,
+			score: f.complexity * (f.lines / 500) // Simplified score for time machine
+		}))
+		.sort((a, b) => b.score - a.score)
+		.slice(0, 5)
+		.map(h => h.path);
 
 	const nodes = [...graph.values()];
 	const totalLines = fileNodes.reduce((sum, f) => sum + f.lines, 0);
 	const avgComplexity = fileNodes.length
 		? fileNodes.reduce((sum, f) => sum + f.complexity, 0) / fileNodes.length
 		: 0;
+
+	// Simplified Health Score for Time Machine
+	let healthScore = 100;
+	healthScore -= (circularDependencies.length * 8);
+	healthScore -= (fileNodes.filter(f => f.complexity > 30).length * 15);
+	healthScore -= (avgComplexity > 5 ? (avgComplexity - 5) * 5 : 0);
+	healthScore = Math.max(10, Math.min(100, healthScore));
 
 	return {
 		sha: commit.sha,
@@ -307,11 +324,14 @@ function buildSnapshotFromHashes(
 		graph: {
 			nodes,
 			edges,
+			circularDependencies,
 		},
 		stats: {
 			files: fileNodes.length,
 			totalLines,
 			avgComplexity: Math.round(avgComplexity * 10) / 10,
+			healthScore,
+			hotspots,
 		},
 	};
 }

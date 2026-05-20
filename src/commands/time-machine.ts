@@ -140,6 +140,42 @@ function printTimeMachineSummary(result: any): void {
 		console.log(
 			`  ${chalk.gray("Dependencies:")} ${first.graph.edges.length} ${sym.arrow} ${last.graph.edges.length} (${chalk[edgesDelta > 0 ? "red" : "green"](`${sign}${edgesDelta}`)})`,
 		);
+
+		// V2: Health Evolution
+		console.log(`\n  ${chalk.bold.white("Evolution Insights (v2):")}`);
+		const healthDelta = (last.stats.healthScore || 0) - (first.stats.healthScore || 0);
+		console.log(
+			`  ${chalk.gray("Health Score:")}  ${first.stats.healthScore} ${sym.arrow} ${last.stats.healthScore} (${healthDelta >= 0 ? chalk.green(`+${healthDelta}`) : chalk.red(healthDelta)})`,
+		);
+
+		// V2: Regression Archaeology
+		const peaks = snapshots.filter((s: any, i: number) => {
+			if (i === 0) return false;
+			return s.stats.avgComplexity > snapshots[i-1].stats.avgComplexity * 1.2;
+		});
+		if (peaks.length > 0) {
+			console.log(`  ${chalk.gray("Regressions:")}   Detected ${chalk.red(peaks.length)} major complexity spikes.`);
+			peaks.slice(0, 2).forEach((p: any) => {
+				console.log(`    ${chalk.red("!")} ${p.sha.slice(0, 7)}: ${p.message.slice(0, 40)}...`);
+			});
+		}
+
+		// V2: Hotspot Evolution
+		const persistentHotspots = last.stats.hotspots?.filter((h: string) => first.stats.hotspots?.includes(h)) || [];
+		if (persistentHotspots.length > 0) {
+			console.log(`  ${chalk.gray("Legacy Rot:")}    ${chalk.yellow(persistentHotspots.length)} persistent hotspots across the timeline.`);
+		}
+
+		// V2: Risky Module Forecasting
+		const slope = (last.stats.avgComplexity - first.stats.avgComplexity) / snapshots.length;
+		const forecast = last.stats.avgComplexity + (slope * 5); // Forecast 5 snapshots ahead
+		console.log(`\n  ${chalk.bold.magenta("Risky Module Forecasting:")}`);
+		console.log(`  ${chalk.gray("Trend:")}          ${slope > 0 ? chalk.red("Degrading") : chalk.green("Improving")}`);
+		console.log(`  ${chalk.gray("Projected Cplx:")} ${chalk.white(forecast.toFixed(1))} (in next 3 months)`);
+		
+		if (slope > 0.1) {
+			console.log(`  ${chalk.bgRed.white(" WARNING ")} ${chalk.red("Architectural drift detected. Refactoring recommended soon.")}`);
+		}
 	}
 
 	console.log(

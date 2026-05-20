@@ -94,4 +94,5 @@ export interface AnalysisResult {
 	issues: Issue[];
 	resolvedPrecision?: boolean;
 	unparsedFiles: string[];
+	config?: ProjectConfig;
 }

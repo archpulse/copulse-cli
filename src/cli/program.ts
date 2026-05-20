@@ -8,14 +8,17 @@ import {
 	printDeadCode,
 	printStats,
 	runAgentCommand,
+	runAudit,
 	runCoupling,
 	runExplain,
+	runGhost,
 	runInstallDeps,
 	runLicense,
 	runMcpServer,
 	runProfileCommand,
 	runPrRisk,
 	runScan,
+	runSynth,
 	runTimeMachineCommand,
 	runWatch,
 	saveBadge,
@@ -152,7 +155,7 @@ function registerMcpCommands(program: Command) {
 				if (mcpCount > 0) {
 					console.log(
 						chalk.green(
-							`\n  ${SYMBOLS.check} Configured CodePulse as MCP server for ${mcpCount} AI agent(s)`,
+							`\n  ${SYMBOLS.check} Configured CodePulse as MCP server for ${mcpCount} AI agent(s) (including Google Antigravity)`,
 						),
 					);
 				} else {
@@ -166,7 +169,7 @@ function registerMcpCommands(program: Command) {
 
 			const { generateAllAgentRules } = require("../rules/agents/registry");
 			const targetDir = opts.dir ? path.resolve(opts.dir) : process.cwd();
-			const allRules = generateAllAgentRules(targetDir);
+			const allRules = generateAllAgentRules(targetDir, { forceCreate: !!opts.rulesOnly });
 
 			if (allRules.length > 0) {
 				console.log(chalk.green(`\n  ${SYMBOLS.check} Generated agent rules files:`));
@@ -224,6 +227,47 @@ function registerAnalysisCommands(program: Command) {
 		.option("--group-by <field>", "Group output by field (file|type|severity)")
 		.option("--strict", "Strict mode: treat warnings as errors, lower thresholds")
 		.action(runScan);
+
+	program
+		.command("audit [dir]")
+		.description("Perform a deep architectural audit and generate AUDIT.md")
+		.action((dir = ".", opts) => runAudit(dir, opts));
+
+	program
+		.command("synth [dir]")
+		.description("Generate a synthetic stress test plan for critical modules")
+		.action((dir = ".", opts) => runSynth(dir, opts));
+
+	program
+		.command("review [dir]")
+		.description("Perform architectural PR review and post to GitHub")
+		.option("--github", "Post review as a PR comment")
+		.action((dir = ".", opts) => {
+			const { runReview } = require("../commands");
+			return runReview(dir, opts);
+		});
+
+	program
+		.command("detect-reward-hacking [dir]")
+		.description("Detect AI cheating patterns (benchmark hacks, validation bypasses)")
+		.action((dir = ".") => {
+			const { runDetectRewardHacking } = require("../commands");
+			return runDetectRewardHacking(dir);
+		});
+
+	program
+		.command("verify [dir]")
+		.description("Run deep project verification (build, typecheck, lint, impacted tests)")
+		.action(async (dir) => {
+			const { runVerify } = require("../commands");
+			await runVerify(dir || ".");
+		});
+
+	program
+		.command("ghost <file>")
+		.description("Predict the architectural blast radius of changes to a file")
+		.option("--dir <dir>", "Project directory", ".")
+		.action((file, opts) => runGhost(file, opts));
 
 	program
 		.command("watch [dir]")

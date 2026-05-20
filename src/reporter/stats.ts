@@ -155,44 +155,45 @@ export function calculateHealthScore(
 	const avgComplexity = result.avgComplexity || 1;
 
 	// Total "Quality Debt" points
-	const qualityDebtPoints = (highCompError * 10) + (highCompWarn * 3) + (duplication * 4);
+	// Errors are significant (5pts), warnings are informational (1.5pts)
+	const qualityDebtPoints = (highCompError * 5) + (highCompWarn * 1.5) + (duplication * 4);
 	
-	// Hybrid Penalty: We normalize by sqrt(KLOC) instead of linear KLOC.
-	// This ensures that as a project grows, we are more "fair", but we never 
-	// let the issues disappear into the noise. 
-	// Linear KLOC for a 12K project is 12. sqrt(12) is ~3.4.
-	// This keeps the "pressure" on the developer to clean up.
-	const normalizedQualityPenalty = qualityDebtPoints / Math.sqrt(kloc || 1);
+	// Normalize by KLOC for fair scaling across project sizes.
+	// A 14K-line project with 20 warnings shouldn't be penalized as harshly
+	// as a 2K-line project with the same count.
+	const normalizedQualityPenalty = qualityDebtPoints / (kloc || 1);
 	score -= normalizedQualityPenalty;
 	
 	// Average Complexity: Absolute metric. 
-	// If avg > 3.0, it's a structural warning regardless of project size.
-	if (avgComplexity > 3.0) {
-		const avgCompPenalty = Math.pow(avgComplexity - 3.0, 1.5) * 10;
+	// If avg > 3.5, it's a structural warning regardless of project size.
+	// Threshold raised from 3.0 — values in the 3.0-3.5 range are normal for
+	// projects with any non-trivial logic (parsers, analyzers, etc.).
+	if (avgComplexity > 3.5) {
+		const avgCompPenalty = Math.pow(avgComplexity - 3.5, 1.5) * 8;
 		score -= avgCompPenalty;
 	}
 
 	// Harmonized Complexity Caps
-	if (avgComplexity > 4.5 || highCompError > 5) caps.push(79); 
-	if (avgComplexity > 6.0 || highCompError > 15) caps.push(59); 
+	if (avgComplexity > 5.0 || highCompError > 8) caps.push(79); 
+	if (avgComplexity > 7.0 || highCompError > 20) caps.push(59); 
 	
 	// 4. MAINTAINABILITY & DEBT
 	const deadExports = stats.deadExports || 0;
 	const hotspots = result.hotspots?.length || 0;
 	const linterIssues = countIssues("linter");
 
-	// Dead exports are absolute waste. 
-	// No normalization for garbage.
-	score -= deadExports * 1.5; 
+	// Dead exports: minor penalty, they're cleanup tasks not critical issues.
+	score -= deadExports * 0.5; 
 	
-	// Hotspots are absolute architectural risks.
-	score -= hotspots * 10; 
+	// Hotspots: diminishing returns — first few matter most.
+	// sqrt(n) * 5 gives: 1→5, 2→7, 4→10, 9→15 (vs old linear 1→10, 2→20)
+	score -= Math.sqrt(hotspots) * 5; 
 	
 	const linterDensity = linterIssues / (kloc || 1);
 	score -= Math.min(linterDensity * 3, 15); 
 	
-	if (hotspots > 2) caps.push(79); // Even stricter: 3 hotspots is a "concern"
-	if (hotspots > 6) caps.push(59); // 7+ hotspots is "unhealthy"
+	if (hotspots > 4) caps.push(79); // 5+ hotspots is a concern
+	if (hotspots > 8) caps.push(59); // 9+ hotspots is unhealthy
 	
 	if (deadExports > 20) caps.push(85); // Too much dead code ruins any chance of 90+
 	

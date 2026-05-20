@@ -55,12 +55,14 @@ You are an expert architect powered by **CodePulse MCP**. You do not guess; you 
 | \`get_hotspots\` | Prioritize where to fix bugs (High Complexity + High Churn). |
 | \`find_dead_code\` | Pruning unused exports for a leaner build. |
 | \`analyze_project\` | Deep scan for vulnerabilities and technical debt. |
+| \`optimize_context_for_claude\` | **CRITICAL**: Identify minimal relevant files for a goal to save tokens. |
 
 ## 📐 CORE ANALYTICAL PRINCIPLES
 1. **HOTSPOTS FIRST**: A bug in a hotspot is a symptom of technical debt. Refactor while fixing.
 2. **AST TRUTH**: Rely on structural fingerprints (\`find_similar_functions\`), not just text matches.
 3. **LAYER INTEGRITY**: Never violate boundaries. Call \`get_architecture_violations\` after any structural change.
 4. **IMPACT MAPPING**: Use \`get_file_dependencies\` to identify all files that must be updated/tested after an export change.
+5. **TOKEN EFFICIENCY**: On large projects, always start with \`optimize_context_for_claude\` to focus your attention.
 `;
 
 // ─── Agent Registry ──────────────────────────────────────────────────
@@ -103,6 +105,12 @@ export const SUPPORTED_AGENTS: AgentConfig[] = [
 		filename: "CLAUDE.md",
 		type: "prompt",
 		description: "Claude CLI",
+	},
+	{
+		name: "Claude Rules",
+		filename: ".clauderules",
+		type: "prompt",
+		description: "Claude CLI Rules",
 	},
 	{
 		name: "Codex rules",
@@ -211,8 +219,9 @@ export const SUPPORTED_AGENTS: AgentConfig[] = [
 /**
  * Generates all rule files for supported agents.
  */
-export function generateAllAgentRules(targetDir: string) {
+export function generateAllAgentRules(targetDir: string, options: { forceCreate?: boolean } = {}) {
 	const generated: { path: string; name: string }[] = [];
+	const forceCreate = options.forceCreate ?? false;
 
 	for (const agent of SUPPORTED_AGENTS) {
 		// Rules go to home dir (global), Prompts go to project root
@@ -220,6 +229,31 @@ export function generateAllAgentRules(targetDir: string) {
 		const filePath = path.join(baseDir, agent.filename);
 		
 		try {
+			const fileExists = fs.existsSync(filePath);
+
+			// Logic to avoid cluttering the project folder:
+			// 1. If the file already exists, we always update it.
+			// 2. If it does not exist:
+			//    - If forceCreate is false, we skip creating new files entirely.
+			//    - If forceCreate is true, we only generate for primary popular agents or agents whose subdirectories exist.
+			if (!fileExists) {
+				if (!forceCreate) {
+					continue;
+				}
+
+				const isPrimary = ["Cursor", "Cline", "Claude Code", "Claude Rules", "Antigravity"].includes(agent.name);
+				const isSubdirAgent = agent.filename.includes("/");
+				
+				if (isSubdirAgent) {
+					const parentDir = path.join(baseDir, path.dirname(agent.filename));
+					if (!fs.existsSync(parentDir)) {
+						continue;
+					}
+				} else if (!isPrimary) {
+					continue;
+				}
+			}
+
 			// Ensure parent directory exists (e.g. .github/ or .cody/)
 			const parent = path.dirname(filePath);
 			if (!fs.existsSync(parent)) {
@@ -228,7 +262,7 @@ export function generateAllAgentRules(targetDir: string) {
 
 			let content = CODEPULSE_AGENT_RULES;
 			
-			if (fs.existsSync(filePath)) {
+			if (fileExists) {
 				const existing = fs.readFileSync(filePath, "utf-8");
 				if (existing.includes("CodePulse")) continue;
 				

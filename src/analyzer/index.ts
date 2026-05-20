@@ -141,6 +141,7 @@ export async function analyze(
 		issues,
 		resolvedPrecision,
 		unparsedFiles,
+		config,
 	};
 }
 

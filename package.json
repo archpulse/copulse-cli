@@ -14,7 +14,7 @@
 	},
 	"scripts": {
 		"build": "tsc && cp -r src/locales dist/",
-		"dev": "ts-node src/cli/index.ts",
+		"dev": "ts-node src/index.ts",
 		"test": "vitest run",
 		"prepublishOnly": "npm run build"
 	},
@@ -22,20 +22,25 @@
 		"extensions/*"
 	],
 	"dependencies": {
+		"@actions/core": "^1.11.1",
+		"@actions/github": "^6.0.0",
 		"@archpulse/codepulse": "^4.2.0",
 		"@babel/parser": "^7.23.0",
 		"@babel/traverse": "^7.23.0",
 		"@babel/types": "^7.23.0",
 		"@modelcontextprotocol/sdk": "^1.29.0",
+		"@octokit/rest": "^21.1.1",
 		"ansi-escapes": "^7.3.0",
+		"blessed": "^0.1.81",
+		"blessed-contrib": "^4.11.0",
 		"chalk": "^4.1.2",
 		"chokidar": "^5.0.0",
-		"commander": "^11.1.0",
-		"glob": "^10.3.10",
+		"commander": "^14.0.0",
+		"glob": "^13.0.0",
 		"handlebars": "^4.7.8",
 		"log-update": "^8.0.0",
 		"ora": "^5.4.1",
-		"ts-morph": "^21.0.1",
+		"ts-morph": "^28.0.0",
 		"update-notifier": "^7.3.1"
 	},
 	"devDependencies": {
@@ -47,7 +52,8 @@
 		"@typescript-eslint/parser": "^8.59.3",
 		"eslint": "^8.57.1",
 		"inquirer": "^13.4.3",
-		"typescript": "^5.9.3",
+		"ts-node": "^10.9.2",
+		"typescript": "^6.0.0",
 		"vitest": "^4.1.5"
 	},
 	"engines": {

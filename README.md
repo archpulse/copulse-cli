@@ -10,7 +10,7 @@
 
 Deep code structure analysis for large JavaScript/TypeScript, Python, and mixed-language projects
 
-**v5 Engineering Honesty:** Featuring our new non-linear scoring model and 🛡️ Confidence Metric.
+**v5.1 Evolution:** Featuring our new non-linear scoring model, 🛡️ Confidence Metric, and **Architectural Ghost Mode**.
 
 ![CodePulse Health](./badge.svg)
 [![NPM Version](https://img.shields.io/npm/v/@archpulse/codepulse?style=for-the-badge&color=0ea5e9)](https://www.npmjs.com/package/@archpulse/codepulse)
@@ -23,6 +23,10 @@ Deep code structure analysis for large JavaScript/TypeScript, Python, and mixed-
 [English](./README.md) | [Українська](./translations/README.ua.md) | [Русский](./translations/README.ru.md) | [Čeština](./translations/README.cs.md) | [한국어](./translations/README.ko.md) | [Deutsch](./translations/README.de.md) | [Français](./translations/README.fr.md)
 
 </div>
+
+---
+
+CodePulse is a next-generation architectural health engine for codebases, optimized for **Google Antigravity CLI (AGY)** and AI-agentic pair programming.
 
 ---
 
@@ -103,7 +107,7 @@ codepulse scan . -ld
 
 ## 🏆 Competitive Advantage (Report by Mythos)
 
-CodePulse is the only tool that seamlessly unifies AST static analysis, Git-based churn & coupling analytics, Time Machine for historical architectural tracking, Runtime Profiler correlation, and native MCP integration for AI-agent workflows. Unlike SonarQube, CodeClimate, or ESLint, CodePulse provides the unique combination of 'how it was, how it is, and what to do about it right now via AI'.
+CodePulse is the only tool that seamlessly unifies AST static analysis, Git-based churn & coupling analytics, and native MCP integration for AI-agent workflows. Optimized for **Google Antigravity (AGY)**, it provides the unique combination of 'how it was, how it is, and what to do about it right now via AI'.
 
 | Feature | Description |
 |---------|-------------|
@@ -138,6 +142,11 @@ CodePulse is the only tool that seamlessly unifies AST static analysis, Git-base
 | `codepulse plugins list` | List all available plugins with metadata |
 | `codepulse license <type>` | Generate LICENSE file (mit, apache, bsd, gpl, etc.) |
 | `codepulse stats [dir]` | Quick project statistics in console |
+| `codepulse verify [dir]` | **[GOD TIER]** Deep verification (Build, Typecheck, Tests) |
+| `codepulse detect-reward-hacking` | Detect AI cheating patterns and benchmark hacks |
+| `codepulse audit [dir]` | **[NEW]** Deep architectural audit + AUDIT.md |
+| `codepulse synth [dir]` | **[NEW]** Generate synthetic stress test plan |
+| `codepulse ghost <file>` | **[NEW]** Predict architectural blast radius of a file |
 | `codepulse explain [topic]` | Detailed explanation of specific issues |
 
 ---
@@ -211,7 +220,7 @@ codepulse plugins list --json
 
 ## 🤖 AI Agent Support (MCP)
 
-CodePulse includes a native **Model Context Protocol (MCP)** server, allowing AI agents (like Claude, Cursor, and others) to perform deep architectural analysis of your codebase.
+CodePulse includes a native **Model Context Protocol (MCP)** server, allowing AI agents (like Claude, Cursor, and AGY) to perform deep architectural analysis.
 
 ### Setup for AI Agents
 
@@ -219,6 +228,23 @@ CodePulse includes a native **Model Context Protocol (MCP)** server, allowing AI
 # Generate MCP config and agent rules
 codepulse setup-mcp
 ```
+
+## 🛠️ CI/CD Integration (GitHub Actions)
+
+CodePulse provides a native GitHub Action for automated architectural reviews.
+
+```yaml
+- name: CodePulse Review
+  uses: archpulse/codepulse@v5
+  with:
+    command: 'review'
+    github_token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+### Supported Commands in CI
+- `review`: Generates a PR summary and impact analysis.
+- `verify`: Full build/typecheck/test validation.
+- `audit`: Generates `AUDIT.md` as a build artifact.
 
 This command will:
 1.  Configure your MCP-compatible AI IDE.
@@ -232,6 +258,7 @@ This command will:
 | `codepulse_identity` | Project health score and critical file identification |
 | `get_file_context` | Architectural dossier of a file (coupling, risk, complexity) |
 | `predict_change_impact` | Predict the blast radius of a change to a specific symbol |
+| `optimize_context_for_claude` | **[NEW]** Identify minimal relevant files for a goal (Claude optimization) |
 | `find_similar_functions` | AST-based structural duplication search across the project |
 | `suggest_split_strategy` | Concrete decomposition plan for God Files |
 | `simulate_edit` | Validate proposed code for syntax and architectural impact |

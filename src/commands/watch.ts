@@ -1,61 +1,289 @@
 import * as path from "node:path";
-import * as readline from "node:readline";
-import ansiEscapes from "ansi-escapes";
-import chalk from "chalk";
+import { execSync } from "node:child_process";
 import * as chokidar from "chokidar";
-import logUpdate from "log-update";
+// @ts-ignore
+import blessed from "blessed";
+// @ts-ignore
+import contrib from "blessed-contrib";
 import { analyze } from "../analyzer";
 import { calculateHealthScore } from "../reporter/stats";
+import { sendWebhookAlerts } from "../utils/webhooks";
 import type { AnalysisCache, AnalysisResult } from "../types/analysis";
+import { getLocale, t } from "../utils/i18n";
+
+// ── Layout Constants ──────────────────────────────────────────────────
+const GRID_ROWS = 14;
+const GRID_COLS = 12;
+
+// Row spans for each section
+const HEALTH_ROW_START = 0;
+const HEALTH_ROW_HEIGHT = 2;
+const TOP_ROW_START = HEALTH_ROW_START + HEALTH_ROW_HEIGHT; // 2
+const TOP_ROW_HEIGHT = 3;
+const MID_ROW_START = TOP_ROW_START + TOP_ROW_HEIGHT; // 5
+const MID_ROW_HEIGHT = 3;
+const BOTTOM_ROW_START = MID_ROW_START + MID_ROW_HEIGHT; // 8
+const BOTTOM_ROW_HEIGHT = 4;
+const CLOCK_ROW_START = BOTTOM_ROW_START + BOTTOM_ROW_HEIGHT; // 12
+const CLOCK_ROW_HEIGHT = GRID_ROWS - CLOCK_ROW_START; // 2
+
+// Column spans
+const HALF_COLS = GRID_COLS / 2; // 6
+const THIRD_COLS = GRID_COLS / 3; // 4
+
+// ── Display Constants ─────────────────────────────────────────────────
+const HOTSPOT_FILE_MAX_LEN = 40;
+const HOTSPOT_FILE_TAIL_LEN = 37;
+const MAX_VISIBLE_HOTSPOTS = 5;
+const MAX_VISIBLE_ISSUES = 40;
+const MAX_COMPLEXITY_HISTORY = 10;
+const MAX_GIT_COMMITS = 3;
+
+// ── Timing Constants ──────────────────────────────────────────────────
+const BLINK_INTERVAL_MS = 500;
+const DEBOUNCE_DELAY_MS = 700;
+
+// ── Watcher Constants ─────────────────────────────────────────────────
+const WATCHER_POLL_INTERVAL_MS = 1000;
+const WATCHER_BINARY_INTERVAL_MS = 3000;
+const WATCHER_IGNORED_PATTERNS = [
+	"**/node_modules/**",
+	"**/.git/**",
+	"**/dist/**",
+	"**/build/**",
+	"**/coverage/**",
+	"**/.codepulse-report/**",
+	"**/*.min.js",
+];
+const SUPPORTED_EXTENSIONS = [
+	".ts",
+	".tsx",
+	".js",
+	".jsx",
+	".py",
+	".java",
+	".cpp",
+	".c",
+	".cs",
+	".lua",
+	".css",
+	".scss",
+	".html",
+];
+
+// ── Table Column Widths ───────────────────────────────────────────────
+const HOTSPOT_COL_WIDTHS = [40, 10];
+const HOTSPOT_COL_SPACING = 3;
+const HAZARD_COL_WIDTHS = [10, 20, 40];
+const HAZARD_COL_SPACING = 2;
+
+// ── Locale → BCP-47 Mapping ──────────────────────────────────────────
+const LOCALE_TO_BCP47: Record<string, string> = {
+	en: "en-US",
+	ru: "ru-RU",
+	ua: "uk-UA",
+	cs: "cs-CZ",
+	ko: "ko-KR",
+	de: "de-DE",
+	fr: "fr-FR",
+};
+
+// ── Time Formatting ───────────────────────────────────────────────────
+const TIME_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
+	hour: "2-digit",
+	minute: "2-digit",
+	second: "2-digit",
+};
+
+// ── Spaceship ASCII Art ───────────────────────────────────────────────
+const SPACESHIP_ART = `
+       /\\
+      /  \\
+     / /\\ \\     *
+    / /__\\ \\
+   /________\\
+`;
+
+function getBcp47Locale(): string {
+	return LOCALE_TO_BCP47[getLocale()] || "en-US";
+}
+
+function formatTime(): string {
+	return new Date().toLocaleTimeString(getBcp47Locale(), TIME_FORMAT_OPTIONS);
+}
 
 export async function runWatch(dir: string, opts: any = {}) {
 	const absDir = path.resolve(dir);
-	console.log(ansiEscapes.clearScreen);
-	console.log(chalk.bold.cyan("\n  🚀 CodePulse Watch Mode Active"));
-	console.log(chalk.gray(`  Monitoring: ${absDir}\n`));
 
 	let isAnalyzing = false;
-	let _lastResult: AnalysisResult | null = null;
+	let lastResult: AnalysisResult | null = null;
 	let debounceTimer: NodeJS.Timeout | null = null;
-	let showFullIssues = false;
 
 	const cache: AnalysisCache = {
 		fileNodes: new Map(),
 	};
 
-	// Keypress handling
-	if (process.stdin.isTTY) {
-		process.stdin.setRawMode(true);
-		process.stdin.resume();
-		readline.emitKeypressEvents(process.stdin);
+	// 1. Initialize Blessed Screen
+	const screen = blessed.screen({
+		smartCSR: true,
+		title: `🚀 ${t("watch.title")}`,
+		cursor: {
+			artificial: true,
+			shape: "line",
+			blink: true,
+			color: "cyan",
+		},
+	});
 
-		process.stdin.on("keypress", (_str, key) => {
-			if (key.ctrl && key.name === "c") {
-				cleanup();
-			} else if (key.ctrl && key.name === "o") {
-				showFullIssues = !showFullIssues;
-				if (_lastResult)
-					renderDashboard(_lastResult, isAnalyzing, showFullIssues);
-			}
+	// 2. Initialize Grid
+	const grid = new contrib.grid({ rows: GRID_ROWS, cols: GRID_COLS, screen: screen });
+
+	// ── Panels ────────────────────────────────────────────────────────
+
+	// A. Reactor Core Gauge — Health Score at the very top (full width, most prominent)
+	const reactorGauge = grid.set(HEALTH_ROW_START, 0, HEALTH_ROW_HEIGHT, GRID_COLS, contrib.gauge, {
+		label: `🔋 ${t("watch.health_title")}`,
+		stroke: "green",
+		fill: "white",
+	});
+
+	// B. Cockpit panel with spaceship
+	const spaceshipPanel = grid.set(TOP_ROW_START, 0, TOP_ROW_HEIGHT, THIRD_COLS, blessed.box, {
+		label: `🚀 ${t("watch.cockpit_title")}`,
+		content: SPACESHIP_ART,
+		tags: true,
+		style: {
+			border: { fg: "cyan" },
+			fg: "cyan",
+		},
+	});
+
+	// C. Telemetry stats
+	const telemetryPanel = grid.set(TOP_ROW_START, THIRD_COLS, TOP_ROW_HEIGHT, THIRD_COLS * 2, blessed.box, {
+		label: `🛰️ ${t("watch.telemetry_title")}`,
+		content: `\n  ${t("watch.loading")}`,
+		tags: true,
+		style: {
+			border: { fg: "cyan" },
+		},
+	});
+
+	// D. Complexity trend chart
+	const complexityChart = grid.set(MID_ROW_START, 0, MID_ROW_HEIGHT, HALF_COLS, contrib.line, {
+		style: { line: "yellow", text: "green", baseline: "black" },
+		xLabelPadding: 3,
+		xPadding: 5,
+		showLegend: false,
+		label: `📈 ${t("watch.complexity_title")}`,
+	});
+
+	// E. Hot Engines (complexity hotspots)
+	const hotspotsTable = grid.set(MID_ROW_START, HALF_COLS, MID_ROW_HEIGHT, HALF_COLS, contrib.table, {
+		keys: false,
+		fg: "white",
+		interactive: false,
+		label: `🔥 ${t("watch.hotspots_title")}`,
+		width: "100%",
+		height: "100%",
+		border: { type: "line", fg: "cyan" },
+		columnSpacing: HOTSPOT_COL_SPACING,
+		columnWidth: HOTSPOT_COL_WIDTHS,
+	});
+
+	// F. Hazard Log
+	const hazardTable = grid.set(BOTTOM_ROW_START, 0, BOTTOM_ROW_HEIGHT, HALF_COLS, contrib.table, {
+		keys: true,
+		fg: "white",
+		selectedFg: "black",
+		selectedBg: "cyan",
+		interactive: true,
+		label: `⚠️ ${t("watch.hazard_title")}`,
+		width: "100%",
+		height: "100%",
+		border: { type: "line", fg: "red" },
+		columnSpacing: HAZARD_COL_SPACING,
+		columnWidth: HAZARD_COL_WIDTHS,
+	});
+
+	// G. Warp log and alerts
+	const warpLog = grid.set(BOTTOM_ROW_START, HALF_COLS, BOTTOM_ROW_HEIGHT, HALF_COLS, contrib.log, {
+		label: `📋 ${t("watch.warp_title")}`,
+		border: { fg: "green" },
+	});
+
+	// H. Dynamic Clock Bar — bottom center
+	const clockBar = grid.set(CLOCK_ROW_START, 0, CLOCK_ROW_HEIGHT, GRID_COLS, blessed.box, {
+		tags: true,
+		align: "center",
+		valign: "middle",
+		style: {
+			border: { fg: "magenta" },
+			fg: "white",
+			bold: true,
+		},
+		label: `🕐 ${t("watch.clock_title")}`,
+	});
+
+	// ── Charts data state ─────────────────────────────────────────────
+	const complexityHistory: number[] = [];
+	const complexityLabels: string[] = [];
+
+	// ── Blink state and real-time clock ───────────────────────────────
+	let blinkState = false;
+	const blinkInterval = setInterval(() => {
+		blinkState = !blinkState;
+		const timeStr = formatTime();
+		const bcp47 = getBcp47Locale();
+
+		// Update terminal screen title dynamically
+		screen.title = `🚀 CodePulse | ${timeStr}`;
+
+		// Update cockpit panel (no time here — time is in the clock bar)
+		if (spaceshipPanel) {
+			const scanningText = t("watch.scanning_active");
+			const blinkIndicator = blinkState
+				? `{green-fg}● ${scanningText}{/green-fg}`
+				: `{black-fg}○{/black-fg} {cyan-fg}${scanningText}{/cyan-fg}`;
+
+			spaceshipPanel.setContent(
+				`${SPACESHIP_ART}\n  ${blinkIndicator}\n  {gray-fg}${t("watch.exit_hint")}{/gray-fg}`,
+			);
+		}
+
+		// Update dynamic clock bar at the bottom
+		const dateStr = new Date().toLocaleDateString(bcp47, {
+			weekday: "short",
+			year: "numeric",
+			month: "short",
+			day: "numeric",
 		});
-	}
+		clockBar.setContent(
+			`{bold}{magenta-fg}⏱  ${timeStr}{/magenta-fg}{/bold}  {gray-fg}│{/gray-fg}  {cyan-fg}${dateStr}{/cyan-fg}`,
+		);
+
+		screen.render();
+	}, BLINK_INTERVAL_MS);
+
+	// Keypress handling
+	screen.key(["escape", "q", "C-c"], () => {
+		cleanup();
+	});
 
 	const cleanup = () => {
+		clearInterval(blinkInterval);
 		watcher.close();
-		logUpdate.clear();
-		if (process.stdin.isTTY) {
-			process.stdin.setRawMode(false);
-			process.stdin.pause();
-		}
-		process.exit();
+		screen.destroy();
+		process.exit(0);
 	};
 
-	const performAnalysis = async () => {
+	const performAnalysis = async (triggeredByFile?: string) => {
 		if (isAnalyzing) return;
 		isAnalyzing = true;
 
-		if (_lastResult) {
-			renderDashboard(_lastResult, true, showFullIssues);
+		if (triggeredByFile) {
+			warpLog.log(`🔄 ${t("watch.file_changed", { file: path.basename(triggeredByFile) })}`);
+		} else {
+			warpLog.log(`🚀 ${t("watch.booting")}`);
 		}
 
 		try {
@@ -64,166 +292,146 @@ export async function runWatch(dir: string, opts: any = {}) {
 				cache,
 				strict: opts.strict,
 			});
-			_lastResult = result;
-			renderDashboard(result, false, showFullIssues);
-		} catch {
-			// Silent error
+			lastResult = result;
+
+			// A. Calculate Health Score
+			const healthStats = {
+				vulnerabilities: result.issues.filter((i) => i.type === "vulnerability").length,
+				deadExports: result.deadExports.length,
+				godFiles: result.godFiles.length,
+				criticalFiles: result.criticalFiles.length,
+				circularDependencies: result.circularDependencies.length,
+				hotspots: result.hotspots,
+				avgComplexity: result.avgComplexity,
+			};
+			const score = calculateHealthScore(healthStats, result);
+
+			// B. Update Reactor core integrity
+			reactorGauge.setData(score);
+
+			// C. Update Telemetry stats
+			const errorsCount = result.issues.filter((i) => i.severity === "error").length;
+			const warningsCount = result.issues.filter((i) => i.severity === "warning").length;
+			const linterCount = result.issues.filter((i) => i.type === "linter").length;
+
+			telemetryPanel.setContent(`
+  {bold}Score:{/bold}   {green-fg}${score}/100{/green-fg}      {bold}Errors:{/bold}   {red-fg}${errorsCount}{/red-fg}
+  {bold}Files:{/bold}   {cyan-fg}${result.totalFiles}{/cyan-fg}      {bold}Warnings:{/bold} {yellow-fg}${warningsCount}{/yellow-fg}
+  {bold}Lines:{/bold}   {cyan-fg}${result.totalLines}{/cyan-fg}    {bold}AvgComp:{/bold}  {yellow-fg}${result.avgComplexity.toFixed(2)}{/yellow-fg}
+			`);
+
+			// D. Update complexity trend
+			const timestampStr = formatTime();
+			complexityHistory.push(Number(result.avgComplexity.toFixed(2)));
+			complexityLabels.push(timestampStr);
+
+			if (complexityHistory.length > MAX_COMPLEXITY_HISTORY) {
+				complexityHistory.shift();
+				complexityLabels.shift();
+			}
+
+			complexityChart.setData([
+				{
+					title: "Avg Complexity",
+					x: complexityLabels,
+					y: complexityHistory,
+					style: { line: "yellow" },
+				},
+			]);
+
+			// E. Update Engine hotspots
+			const hotspotsData = result.hotspots.slice(0, MAX_VISIBLE_HOTSPOTS).map((h) => [
+				h.file.length > HOTSPOT_FILE_MAX_LEN ? `...${h.file.slice(-HOTSPOT_FILE_TAIL_LEN)}` : h.file,
+				`${h.score} pts`,
+			]);
+			hotspotsTable.setData({
+				headers: [t("watch.header_file"), t("watch.header_score")],
+				data: hotspotsData,
+			});
+
+			// F. Update Hazard log
+			const hazardData = result.issues.slice(0, MAX_VISIBLE_ISSUES).map((i) => {
+				const severity = i.severity.toUpperCase();
+				const severityColored =
+					severity === "ERROR"
+						? `{red-fg}${severity}{/red-fg}`
+						: severity === "WARNING"
+							? `{yellow-fg}${severity}{/yellow-fg}`
+							: `{blue-fg}${severity}{/blue-fg}`;
+
+				const loc = i.file === "unknown" ? "global" : path.basename(i.file);
+				const lineSuffix = i.line && i.file !== "unknown" ? `:${i.line}` : "";
+				const msgCleaned = i.message.replace(/[\r\n]+/g, " ");
+
+				return [severityColored, `${loc}${lineSuffix}`, msgCleaned];
+			});
+			hazardTable.setData({
+				headers: [t("watch.header_severity"), t("watch.header_location"), t("watch.header_description")],
+				data: hazardData,
+			});
+
+			// G. Update Warp log with Git Commits
+			try {
+				const gitCommits = execSync(`git log -n ${MAX_GIT_COMMITS} --format="%h %an: %s"`, {
+					cwd: absDir,
+					encoding: "utf-8",
+				})
+					.split("\n")
+					.filter(Boolean);
+
+				warpLog.log(`--- ${t("watch.git_header")} ---`);
+				for (const commit of gitCommits) {
+					warpLog.log(`  🛸 ${commit}`);
+				}
+			} catch {
+				warpLog.log(`  🛸 ${t("watch.git_unavailable")}`);
+			}
+
+			warpLog.log(`✨ ${t("watch.diagnostics_complete", { score: String(score) })}`);
+
+			// H. Trigger webhook drift-alerts
+			if (result.config && result.config.alerts) {
+				warpLog.log(`🔔 ${t("watch.webhook_check")}`);
+				const alertLogs = await sendWebhookAlerts(absDir, result, score, result.config);
+				for (const log of alertLogs) {
+					warpLog.log(`  🔔 ${log}`);
+				}
+			}
+
+			screen.render();
+		} catch (err) {
+			warpLog.log(`💥 ${t("watch.error", { error: err instanceof Error ? err.message : String(err) })}`);
 		} finally {
 			isAnalyzing = false;
 		}
 	};
 
-	const debouncedAnalysis = () => {
+	const debouncedAnalysis = (filePath: string) => {
 		if (debounceTimer) clearTimeout(debounceTimer);
-		debounceTimer = setTimeout(performAnalysis, 700);
+		debounceTimer = setTimeout(() => performAnalysis(filePath), DEBOUNCE_DELAY_MS);
 	};
 
-	// Initial analysis
+	// Initialize dashboard
 	await performAnalysis();
 
 	// Watcher
 	const watcher = chokidar.watch(absDir, {
-		ignored: [
-			"**/node_modules/**",
-			"**/.git/**",
-			"**/dist/**",
-			"**/build/**",
-			"**/coverage/**",
-			"**/.codepulse-report/**",
-			"**/*.min.js",
-		],
+		ignored: WATCHER_IGNORED_PATTERNS,
 		persistent: true,
 		ignoreInitial: true,
 		usePolling: false,
-		interval: 1000,
-		binaryInterval: 3000,
+		interval: WATCHER_POLL_INTERVAL_MS,
+		binaryInterval: WATCHER_BINARY_INTERVAL_MS,
 	});
 
 	watcher.on("all", (_event, filePath) => {
 		const ext = path.extname(filePath).toLowerCase();
-		const supportedExts = [
-			".ts",
-			".tsx",
-			".js",
-			".jsx",
-			".py",
-			".java",
-			".cpp",
-			".c",
-			".cs",
-			".lua",
-			".css",
-			".scss",
-			".html",
-		];
-		if (supportedExts.includes(ext)) {
-			debouncedAnalysis();
+		if (SUPPORTED_EXTENSIONS.includes(ext)) {
+			debouncedAnalysis(filePath);
 		}
 	});
 
 	process.on("SIGINT", () => {
 		cleanup();
 	});
-}
-
-function renderIssuesList(issues: any[], showFull: boolean) {
-	const displayedIssues = showFull ? issues : issues.slice(0, 5);
-	if (displayedIssues.length === 0) return "";
-
-	const title = showFull
-		? chalk.bold.red(`🐞 All Issues (${issues.length})`)
-		: chalk.bold.red("🐞 Recent Issues");
-
-	let list = `\n  ${title}\n  ${chalk.gray("─".repeat(20))}\n`;
-	list += displayedIssues
-		.map((i) => {
-			const color =
-				i.severity === "error"
-					? chalk.red
-					: i.severity === "warning"
-						? chalk.yellow
-						: chalk.blue;
-
-			const isGlobal = i.file === "unknown";
-			const fileLabel = isGlobal ? chalk.italic.gray("global") : i.file;
-			const lineLabel = i.line && !isGlobal ? chalk.gray(`:${i.line}`) : "";
-			const msg = showFull ? i.message : `${i.message.slice(0, 60)}...`;
-
-			const prefix = `  ${color("●")} ${chalk.white(fileLabel)}${lineLabel} `;
-			return prefix + chalk.gray(msg);
-		})
-		.join("\n");
-	return `${list}\n`;
-}
-
-function renderDashboard(
-	result: AnalysisResult,
-	analyzing: boolean,
-	showFullIssues: boolean,
-) {
-	const {
-		totalFiles,
-		totalLines,
-		avgComplexity,
-		issues,
-		hotspots,
-		criticalFiles,
-		deadExports,
-	} = result;
-
-	const healthStats = {
-		vulnerabilities: issues.filter((i) => i.type === "vulnerability").length,
-		deadExports: deadExports.length,
-		godFiles: result.godFiles.length,
-		criticalFiles: criticalFiles.length,
-		circularDependencies: result.circularDependencies.length,
-		hotspots: hotspots,
-		avgComplexity: avgComplexity,
-		};
-
-		const score = calculateHealthScore(healthStats, result);
-		const errors = issues.filter((i) => i.severity === "error").length;
-		const warnings = issues.filter((i) => i.severity === "warning").length;
-		const linterCount = issues.filter((i) => i.type === "linter").length;
-
-		const scoreColor =
-		score > 90 ? chalk.green : score > 70 ? chalk.yellow : chalk.red;
-
-		const statusLine = analyzing
-		? chalk.yellow("  🔄 Analyzing changes...")
-		: chalk.green("  ✨ System Idle");
-
-		const issuesList = renderIssuesList(issues, showFullIssues);
-
-		const dashboard = `
-		${chalk.bold.white("📊 Code Health Dashboard")}   [${scoreColor(`${score}/100`)}]
-		${chalk.gray("─".repeat(50))}
-
-		${chalk.white("Files:")} ${chalk.cyan(totalFiles)} | ${chalk.white("Lines:")} ${chalk.cyan(totalLines)} | ${chalk.white("Avg Complexity:")} ${chalk.yellow(avgComplexity.toFixed(2))}
-		${chalk.white("Issues:")} ${chalk.red(`${errors} errors`)} | ${chalk.yellow(`${warnings} warnings`)} | ${chalk.blue(`${linterCount} lint`)}
-
-		${chalk.bold.magenta("🏗️  Structural Risks")}
-		${chalk.gray("─".repeat(20))}
-		Critical Nodes: ${criticalFiles.length > 0 ? chalk.red(criticalFiles.length) : chalk.green("0")}
-		God Files:      ${result.godFiles.length > 0 ? chalk.yellow(result.godFiles.length) : chalk.green("0")}
-		Dead Exports:   ${deadExports.length > 0 ? chalk.yellow(deadExports.length) : chalk.green("0")}
-		Cycles:         ${result.circularDependencies.length > 0 ? chalk.red(result.circularDependencies.length) : chalk.green("0")}
-
-		${chalk.bold.hex("#FFA500")("🔥 Complexity Hotspots")}
-
-  ${chalk.gray("─".repeat(20))}
-  ${hotspots
-		.slice(0, 5)
-		.map(
-			(h) =>
-				`${chalk.red("●")} ${chalk.white(h.file.padEnd(30))} ${chalk.yellow(h.score.toString().padStart(3))} pts`,
-		)
-		.join("\n  ")}
-${issuesList}
-  ${chalk.gray("─".repeat(50))}
-  ${statusLine}
-  ${chalk.italic.gray(`Watching for changes... Press ${chalk.white("Ctrl+O")} to toggle full view, ${chalk.white("Ctrl+C")} to stop.`)}
-`;
-
-	logUpdate(dashboard);
 }

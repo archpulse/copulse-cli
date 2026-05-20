@@ -1,0 +1,190 @@
+  Analyzing files: 10/92...  Analyzing files: 20/92...  Analyzing files: 30/92...  Analyzing files: 40/92...  Analyzing files: 50/92...  Analyzing files: 60/92...  Analyzing files: 70/92...  Analyzing files: 80/92...  Analyzing files: 90/92...  Analyzing files: 92/92...[
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/utils/plugins.ts",
+    "line": 36,
+    "symbol": "forEachPlugin",
+    "message": "Function \"forEachPlugin\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/rules/linters/javascript.ts",
+    "line": 65,
+    "symbol": "processOxlintOutput",
+    "message": "Function \"processOxlintOutput\" has cyclomatic complexity of 11.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/rules/linters/rust.ts",
+    "line": 59,
+    "symbol": "processClippyOutput",
+    "message": "Function \"processClippyOutput\" has cyclomatic complexity of 11.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "error",
+    "file": "src/reporter/stats.ts",
+    "line": 105,
+    "symbol": "calculateHealthScore",
+    "message": "Function \"calculateHealthScore\" has cyclomatic complexity of 27.",
+    "suggestion": "Refactor urgently — split into smaller focused functions."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/install-deps.ts",
+    "line": 250,
+    "symbol": "runInstallDeps",
+    "message": "Function \"runInstallDeps\" has cyclomatic complexity of 13.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/pr-risk.ts",
+    "line": 77,
+    "symbol": "calculateFileRisk",
+    "message": "Function \"calculateFileRisk\" has cyclomatic complexity of 13.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/pr-risk.ts",
+    "line": 152,
+    "symbol": "printRiskReport",
+    "message": "Function \"printRiskReport\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/review.ts",
+    "line": 9,
+    "symbol": "runReview",
+    "message": "Function \"runReview\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/scan.ts",
+    "line": 254,
+    "symbol": "runScan",
+    "message": "Function \"runScan\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/time-machine.ts",
+    "line": 92,
+    "symbol": "printTimeMachineSummary",
+    "message": "Function \"printTimeMachineSummary\" has cyclomatic complexity of 15.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/verify.ts",
+    "line": 15,
+    "symbol": "runVerify",
+    "message": "Function \"runVerify\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/verify.ts",
+    "line": 107,
+    "symbol": "getVerifySteps",
+    "message": "Function \"getVerifySteps\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/verify.ts",
+    "line": 143,
+    "symbol": "runImpactedTests",
+    "message": "Function \"runImpactedTests\" has cyclomatic complexity of 16.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/commands/watch.ts",
+    "line": 11,
+    "symbol": "runWatch",
+    "message": "Function \"runWatch\" has cyclomatic complexity of 13.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/analyzer/ast.ts",
+    "line": 152,
+    "symbol": "handleNamedExport",
+    "message": "Function \"handleNamedExport\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/analyzer/ast.ts",
+    "line": 203,
+    "symbol": "resolveFunctionName",
+    "message": "Function \"resolveFunctionName\" has cyclomatic complexity of 11.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/analyzer/git.ts",
+    "line": 53,
+    "symbol": "getTemporalCoupling",
+    "message": "Function \"getTemporalCoupling\" has cyclomatic complexity of 12.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/analyzer/workers.ts",
+    "line": 319,
+    "symbol": "runJobsInParallel",
+    "message": "Function \"runJobsInParallel\" has cyclomatic complexity of 11.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/analyzer/workers.ts",
+    "line": 337,
+    "symbol": "anonymous",
+    "message": "Function \"anonymous\" has cyclomatic complexity of 11.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "high-complexity",
+    "severity": "warning",
+    "file": "src/analyzer/profiler/parser-cprofile.ts",
+    "line": 55,
+    "symbol": "parseProfileText",
+    "message": "Function \"parseProfileText\" has cyclomatic complexity of 13.",
+    "suggestion": "Consider simplifying branching logic."
+  },
+  {
+    "type": "dead-export",
+    "severity": "warning",
+    "file": "scratch/reward_hacking_fixture.ts",
+    "symbol": "solveProblem",
+    "message": "Export \"solveProblem\" is never imported by any other file.",
+    "suggestion": "Remove the export or verify it is used dynamically."
+  }
+]

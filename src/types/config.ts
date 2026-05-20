@@ -4,6 +4,17 @@ export interface ArchitectureLayer {
 	allowDependenciesFrom?: string[]; // List of layer names
 }
 
+export interface WebhookAlertsConfig {
+	slack?: string;
+	discord?: string;
+	telegram?: {
+		token: string;
+		chatId: string;
+	};
+	threshold?: number;
+	branches?: string[];
+}
+
 export interface ProjectConfig {
 	maxComplexity?: number;
 	godFileLines?: number;
@@ -17,6 +28,7 @@ export interface ProjectConfig {
 		layers: ArchitectureLayer[];
 		strict?: boolean;
 	};
+	alerts?: WebhookAlertsConfig;
 }
 
 export interface ScanOptions {
@@ -25,3 +37,4 @@ export interface ScanOptions {
 	extensions: string[];
 	maxFiles?: number;
 }
+

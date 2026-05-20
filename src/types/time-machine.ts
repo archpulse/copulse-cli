@@ -23,11 +23,14 @@ export interface CommitSnapshot {
 	graph: {
 		nodes: GraphNode[];
 		edges: DependencyEdge[];
+		circularDependencies?: string[][];
 	};
 	stats: {
 		files: number;
 		totalLines: number;
 		avgComplexity: number;
+		healthScore?: number;
+		hotspots?: string[]; // IDs of top hotspots
 	};
 }
 

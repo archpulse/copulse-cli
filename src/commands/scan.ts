@@ -11,6 +11,7 @@ import { runInstallDepsForProject } from "./install-deps";
 import type { Issue, IssueSeverity } from "../types/analysis";
 import { generateBadge, saveBadge } from "./badge";
 import { printStats } from "./output";
+import { sendWebhookAlerts } from "../utils/webhooks";
 
 type ScanDebugMode = "all" | "program" | "linter";
 
@@ -345,6 +346,18 @@ async function generateScanOutputs(result: any, absDir: string, opts: any) {
 	const score = calculateHealthScore(healthStats, result);
 	const badgeSvg = generateBadge(result, score);
 	const badgePath = saveBadge(badgeSvg, absDir);
+
+	// Webhook architectural drift alerts trigger
+	if (result.config && result.config.alerts) {
+		try {
+			const alertLogs = await sendWebhookAlerts(absDir, result, score, result.config);
+			for (const log of alertLogs) {
+				console.log(chalk.gray(`  🔔 Alert system: ${log}`));
+			}
+		} catch (err) {
+			console.log(chalk.red(`  🔔 Alert system error: ${err instanceof Error ? err.message : String(err)}`));
+		}
+	}
 
 	if (opts.sarif) {
 		const sarifPath = generateSarif(result, absDir);

@@ -257,4 +257,55 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 			content: [{ type: "text", text: sections.join("\n") }],
 		};
 	},
+
+	optimize_context_for_claude: async (args, absDir): Promise<McpHandlerResponse> => {
+		const goal = args.goal;
+		const result = await analyze(absDir, { silent: true });
+		
+		// Simple heuristic: find files mentioned in goal or related to core architecture
+		const relevantFiles = new Set<string>();
+		
+		// 1. Add explicitly mentioned files
+		result.files.forEach(f => {
+			if (goal.toLowerCase().includes(path.basename(f.path).toLowerCase())) {
+				relevantFiles.add(f.relativePath);
+			}
+		});
+
+		// 2. Add Critical Nodes if the list is small
+		result.criticalFiles.slice(0, 5).forEach(cf => {
+			const rel = path.relative(absDir, cf.id);
+			relevantFiles.add(rel);
+		});
+
+		// 3. Add God Files if they relate to the goal
+		result.godFiles.forEach(gf => {
+			if (goal.toLowerCase().includes("refactor") || goal.toLowerCase().includes("simplify")) {
+				relevantFiles.add(gf.relativePath);
+			}
+		});
+
+		const sections: string[] = [];
+		sections.push("# 🛠️ Claude Context Optimization");
+		sections.push(`Goal: "${goal}"`);
+		sections.push("");
+		sections.push("To stay within token limits and maintain focus, I recommend focusing ONLY on these files first:");
+		
+		if (relevantFiles.size === 0) {
+			sections.push("- (No specific files identified, starting with project overview)");
+			result.criticalFiles.slice(0, 3).forEach(cf => {
+				const rel = path.relative(absDir, cf.id);
+				sections.push(`- ${rel} (Critical Node)`);
+			});
+		} else {
+			[...relevantFiles].forEach(f => sections.push(`- ${f}`));
+		}
+
+		sections.push("");
+		sections.push("💡 Tip: Use `get_file_context` on these files to understand their internal structure before editing.");
+
+		return {
+			content: [{ type: "text", text: sections.join("\n") }],
+		};
+	},
 };

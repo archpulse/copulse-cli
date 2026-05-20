@@ -192,6 +192,8 @@ function getLinuxPaths(home: string): string[] {
 			"plugins",
 			"anythingllm_mcp_servers.json",
 		),
+		path.join(home, ".gemini", "antigravity", "mcp_config.json"),
+		path.join(home, ".gemini", "antigravity-cli", "mcp_config.json"),
 	];
 }
 
@@ -229,6 +231,7 @@ export function getConfigPaths(
 		path.join(home, ".pi", "mcp.json"),
 		path.join(home, ".mcp.json"),
 		path.join(home, ".gemini", "antigravity", "mcp_config.json"),
+		path.join(home, ".gemini", "antigravity-cli", "mcp_config.json"),
 		path.join(home, ".gemini", "mcp_config.json"),
 		path.join(home, ".gemini", "settings.json"),
 		path.join(home, ".cursor", "mcp.json"),
@@ -238,6 +241,7 @@ export function getConfigPaths(
 		path.join(home, ".qwen", "settings.json"),
 		path.join(home, ".claude", "mcp.json"),
 		path.join(home, ".claude", "config.json"),
+		path.join(process.cwd(), ".agents", "mcp_config.json"),
 		...osPaths,
 	];
 }

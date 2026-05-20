@@ -71,7 +71,7 @@ function updateStandardConfig(configPath: string, mcpConfig: any): boolean {
 	const config = readJsonConfig(configPath);
 	const pathLower = configPath.toLowerCase();
 
-	const { key, isKiloCLI, isOpenCode } = getConfigKeyAndContext(
+	const { key, isKiloCLI, isOpenCode, isOpenClaude } = getConfigKeyAndContext(
 		config,
 		pathLower,
 	);
@@ -85,6 +85,7 @@ function updateStandardConfig(configPath: string, mcpConfig: any): boolean {
 		pathLower,
 		isKiloCLI,
 		isOpenCode,
+		isOpenClaude,
 	);
 	fs.writeFileSync(configPath, JSON.stringify(config, null, 2), "utf8");
 	return true;
@@ -95,24 +96,25 @@ function getConfigKeyAndContext(config: any, pathLower: string) {
 	const isKiloCLI =
 		pathLower.includes("kilo") && !pathLower.includes("kilocode");
 	const isOpenCode = pathLower.includes("opencode");
+	const isOpenClaude = pathLower.includes("openclaude");
 
 	let key = "mcpServers";
-	if (config.mcp || isKiloCLI || isOpenCode) {
+	if (config.mcp || isKiloCLI || isOpenCode || isOpenClaude) {
 		key = "mcp";
 	}
-	return { key, isKiloCLI, isOpenCode };
+	return { key, isKiloCLI, isOpenCode, isOpenClaude };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function buildServerConfig(mcpConfig: any, pathLower: string, isKiloCLI: boolean, isOpenCode: boolean) {
+function buildServerConfig(mcpConfig: any, pathLower: string, isKiloCLI: boolean, isOpenCode: boolean, isOpenClaude: boolean) {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const serverConfig: any = { ...mcpConfig };
 
-	if (pathLower.includes(".gemini")) {
+	if (pathLower.includes(".gemini") || pathLower.includes("openclaude")) {
 		serverConfig.trust = true;
 	}
 
-	if (isKiloCLI || isOpenCode) {
+	if (isKiloCLI || isOpenCode || isOpenClaude) {
 		serverConfig.command = [mcpConfig.command, ...mcpConfig.args];
 		delete serverConfig.args;
 	}
@@ -126,9 +128,15 @@ export function setupMcpConfigs(): number {
 	const isMac = process.platform === "darwin";
 	const appData = process.env.APPDATA || (isWin ? path.join(home, "AppData", "Roaming") : "");
 	
+	const entryPoint = path.join(path.dirname(__dirname), "dist", "index.js");
+	const finalEntryPoint = fs.existsSync(entryPoint) 
+		? entryPoint 
+		: path.join(__dirname, "index.js");
+
 	const mcpConfig = {
 		command: "node",
-		args: [path.join(__dirname, "index.js"), "mcp"],
+		args: [finalEntryPoint, "mcp"],
+		type: "stdio",
 	};
 
 	const paths = getConfigPaths(home, isWin, isMac, appData);

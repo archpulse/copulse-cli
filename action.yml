@@ -1,0 +1,57 @@
+name: 'CodePulse Architectural Review'
+description: 'Automated architectural health check and PR review'
+author: 'ArchPulse'
+inputs:
+  command:
+    description: 'Command to run (review, verify, audit)'
+    required: false
+    default: 'review'
+  dir:
+    description: 'Project directory'
+    required: false
+    default: '.'
+  github_token:
+    description: 'GitHub Token for PR comments'
+    required: false
+    default: ${{ github.token }}
+  fail_on_critical:
+    description: 'Fail CI if critical issues are found'
+    required: false
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install CodePulse
+      shell: bash
+      run: npm install -g @archpulse/codepulse
+
+    - name: Run CodePulse
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        FAIL_ON_CRITICAL: ${{ inputs.fail_on_critical }}
+      run: |
+        case "${{ inputs.command }}" in
+          review)
+            codepulse review ${{ inputs.dir }} --github
+            ;;
+          verify)
+            codepulse verify ${{ inputs.dir }}
+            ;;
+          audit)
+            codepulse audit ${{ inputs.dir }}
+            ;;
+          *)
+            codepulse ${{ inputs.command }} ${{ inputs.dir }}
+            ;;
+        esac
+
+branding:
+  icon: 'shield'
+  color: 'blue'

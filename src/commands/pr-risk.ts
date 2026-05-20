@@ -49,13 +49,13 @@ export async function runPrRisk(opts: any = {}) {
 		if (riskReport.totalScore >= (opts.threshold || 60)) {
 			console.log(
 				chalk.red(
-					`\n  ❌ PR Risk Score exceeds threshold (${opts.threshold || 60}). Review recommended.`,
+					`\n   PR Risk Score exceeds threshold (${opts.threshold || 60}). Review recommended.`,
 				),
 			);
 			process.exit(1);
 		} else {
 			console.log(
-				chalk.green(`\n  ✅ PR Risk Score is within acceptable limits.`),
+				chalk.green(`\n   PR Risk Score is within acceptable limits.`),
 			);
 		}
 	} catch (err) {
@@ -151,7 +151,7 @@ function calculateRisk(files: string[], result: AnalysisResult) {
 
 function printRiskReport(report: any, result: AnalysisResult) {
 	console.log(
-		`\n  ${chalk.bold.red("🎯 PR Risk Score: ")} ${report.totalScore}/100`,
+		`\n  ${chalk.bold.red(" PR Risk Score: ")} ${report.totalScore}/100`,
 	);
 	console.log(chalk.gray(`  ${"─".repeat(40)}`));
 
@@ -185,7 +185,7 @@ function printRiskReport(report: any, result: AnalysisResult) {
 
 	if (couplingWarnings.length > 0) {
 		console.log(
-			`\n  ${chalk.bold.yellow("⚠️  Missing from PR but temporally coupled:")}`,
+			`\n  ${chalk.bold.yellow("️  Missing from PR but temporally coupled:")}`,
 		);
 		for (const w of Array.from(new Set(couplingWarnings)).slice(0, 5)) {
 			console.log(`    ${chalk.gray("•")} ${w}`);

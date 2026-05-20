@@ -21,7 +21,7 @@ export async function runCoupling(dir = ".", _opts: any = {}) {
 			return;
 		}
 
-		console.log(chalk.bold.cyan(`\n  🔗 Temporal Coupling Detector`));
+		console.log(chalk.bold.cyan(`\n   Temporal Coupling Detector`));
 		console.log(
 			chalk.gray(
 				`  (Files that frequently change together in the same commit)\n`,

@@ -11,7 +11,7 @@ function addCircularDepsSection(sections: string[], circularDependencies: string
 	if (circularDependencies.length > 0) {
 		sections.push("");
 		sections.push(
-			`## 🔄 Circular Dependencies (${circularDependencies.length}) — FIX URGENTLY`,
+			`##  Circular Dependencies (${circularDependencies.length}) — FIX URGENTLY`,
 		);
 		for (const cycle of circularDependencies.slice(0, 5)) {
 			const relCycle = cycle.map((p) => path.basename(p));
@@ -23,7 +23,7 @@ function addCircularDepsSection(sections: string[], circularDependencies: string
 function addGodFilesSection(sections: string[], godFiles: any[]) {
 	if (godFiles.length > 0) {
 		sections.push("");
-		sections.push(`## 🚨 God Files (${godFiles.length}) — SPLIT THESE`);
+		sections.push(`##  God Files (${godFiles.length}) — SPLIT THESE`);
 		for (const gf of godFiles.slice(0, 5)) {
 			sections.push(
 				`- **${gf.relativePath}**: ${gf.lines} lines, ${gf.imports.length} imports, complexity ${gf.complexity}`,
@@ -35,7 +35,7 @@ function addGodFilesSection(sections: string[], godFiles: any[]) {
 function addCriticalNodesSection(sections: string[], criticalFiles: any[]) {
 	if (criticalFiles.length > 0) {
 		sections.push("");
-		sections.push(`## ⚡ Critical Nodes (${criticalFiles.length}) — HIGH-RISK DEPENDENCIES`);
+		sections.push(`##  Critical Nodes (${criticalFiles.length}) — HIGH-RISK DEPENDENCIES`);
 		for (const cf of criticalFiles.slice(0, 5)) {
 			sections.push(
 				`- **${path.basename(cf.id)}**: ${cf.inDegree} dependents (inDegree), centrality ${cf.centrality}`,
@@ -47,7 +47,7 @@ function addCriticalNodesSection(sections: string[], criticalFiles: any[]) {
 function addHotspotsSection(sections: string[], hotspots: any[]) {
 	if (hotspots.length > 0) {
 		sections.push("");
-		sections.push(`## 🔥 Hotspots (${hotspots.length}) — REFACTOR PRIORITY`);
+		sections.push(`##  Hotspots (${hotspots.length}) — REFACTOR PRIORITY`);
 		for (const h of hotspots.slice(0, 5)) {
 			sections.push(
 				`- **${h.file}**: complexity ${h.complexity}, churn ${h.churn}, score ${h.score}`,
@@ -59,7 +59,7 @@ function addHotspotsSection(sections: string[], hotspots: any[]) {
 function addTemporalCouplings(sections: string[], relPath: string, couplings: any[]) {
 	if (couplings && couplings.length > 0) {
 		sections.push("");
-		sections.push(`## 🔗 Temporal Couplings (Changes together with)`);
+		sections.push(`##  Temporal Couplings (Changes together with)`);
 		for (const c of couplings.slice(0, 5)) {
 			const other = c.fileA === relPath ? c.fileB : c.fileA;
 			sections.push(`- **${other}**: ${Math.round(c.couplingDegree * 100)}% co-change rate`);
@@ -69,7 +69,7 @@ function addTemporalCouplings(sections: string[], relPath: string, couplings: an
 
 function addStructuralDeps(sections: string[], incoming: any[], outgoing: any[]) {
 	sections.push("");
-	sections.push(`## 🏗️ Structural Dependencies`);
+	sections.push(`## ️ Structural Dependencies`);
 	sections.push(`- **Imported by:** ${incoming.length} files`);
 	sections.push(`- **Imports:** ${outgoing.length} files`);
 }
@@ -99,8 +99,8 @@ export const HEALTH_HANDLERS: Record<string, McpHandler> = {
 
 		const sections: string[] = [
 			`# CodePulse — Project Health Check`,
-			`**Health Score: ${healthScore}/100** ${healthScore >= 80 ? "✅" : healthScore >= 50 ? "⚠️" : "🔴"}`,
-			`**Confidence: ${confidenceScore}%** ${confidenceScore >= 90 ? "🛡️" : "⚠️"}`,
+			`**Health Score: ${healthScore}/100** ${healthScore >= 80 ? "" : healthScore >= 50 ? "️" : ""}`,
+			`**Confidence: ${confidenceScore}%** ${confidenceScore >= 90 ? "️" : "️"}`,
 			"",
 			`| Metric | Value |`,
 			`|--------|-------|`,
@@ -117,13 +117,13 @@ export const HEALTH_HANDLERS: Record<string, McpHandler> = {
 		addHotspotsSection(sections, result.hotspots);
 
 		if (result.deadExports.length > 0) {
-			sections.push(`\n## 🗑️ Dead Exports: ${result.deadExports.length} unused exports found`);
+			sections.push(`\n## ️ Dead Exports: ${result.deadExports.length} unused exports found`);
 		}
 		if (vulnerabilities > 0) {
-			sections.push(`\n## 🛡️ Security: ${vulnerabilities} vulnerability patterns detected`);
+			sections.push(`\n## ️ Security: ${vulnerabilities} vulnerability patterns detected`);
 		}
 		if (archViolationCount > 0) {
-			sections.push(`\n## 🏗️ Architecture: ${archViolationCount} boundary violations detected`);
+			sections.push(`\n## ️ Architecture: ${archViolationCount} boundary violations detected`);
 		}
 
 		sections.push("", "---", "**Available CodePulse tools when you need a broader check:**",
@@ -252,8 +252,8 @@ ${hotspots.map((h) => `- ${h.file}: Complexity ${h.complexity}, Churn ${h.churn}
 			`- **Lines:** ${fileNode.lines}`,
 			`- **Churn:** ${fileNode.churn || 0} changes in 6 months`,
 			`- **Centrality:** ${graphNode?.centrality || 0} (how much others depend on this)`,
-			`- **Critical Node:** ${graphNode?.isCritical ? "YES 🔴" : "No"}`,
-			`- **God File:** ${fileNode.isGodFile ? "YES 🔴" : "No"}`,
+			`- **Critical Node:** ${graphNode?.isCritical ? "YES " : "No"}`,
+			`- **God File:** ${fileNode.isGodFile ? "YES " : "No"}`,
 		];
 
 		const couplings = result.temporalCouplings?.filter((c) => c.fileA === relPath || c.fileB === relPath);
@@ -304,7 +304,7 @@ ${hotspots.map((h) => `- ${h.file}: Complexity ${h.complexity}, Churn ${h.churn}
 
 		if (violations.length === 0) {
 			return {
-				content: [{ type: "text", text: "No architectural violations found. ✅" }],
+				content: [{ type: "text", text: "No architectural violations found. " }],
 			};
 		}
 
@@ -349,7 +349,7 @@ ${violations.map((v) => `- [${v.severity.toUpperCase()}] ${v.file}: ${v.message}
 		const sections: string[] = [];
 		sections.push(`# Dependencies for ${relPath}`);
 		sections.push("");
-		sections.push(`## 📥 Imported by (${incoming.length} files)`);
+		sections.push(`##  Imported by (${incoming.length} files)`);
 		if (incoming.length > 0) {
 			sections.push(incoming.map((f) => `- ${f}`).join("\n"));
 		} else {
@@ -357,7 +357,7 @@ ${violations.map((v) => `- [${v.severity.toUpperCase()}] ${v.file}: ${v.message}
 		}
 
 		sections.push("");
-		sections.push(`## 📤 Imports (${outgoing.length} files)`);
+		sections.push(`##  Imports (${outgoing.length} files)`);
 		if (outgoing.length > 0) {
 			sections.push(outgoing.map((f) => `- ${f}`).join("\n"));
 		} else {

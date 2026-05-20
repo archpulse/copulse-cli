@@ -63,7 +63,7 @@
 	"agent.back": "Back",
 	"agent.press_enter": "Press Enter to continue",
 	"watch.title": "CodePulse Starship Command Center",
-	"watch.cockpit_title": "Cockpit Terminal",
+	"watch.cocpit_title": "Cocpit Terminal",
 	"watch.health_title": "Health Score (Reactor Integrity)",
 	"watch.telemetry_title": "Telemetry Stats",
 	"watch.complexity_title": "Hyperspace Complexity Trend",

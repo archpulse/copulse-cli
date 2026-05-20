@@ -63,7 +63,7 @@
 	"agent.back": "Retour",
 	"agent.press_enter": "Appuyez sur Entrée pour continuer",
 	"watch.title": "CodePulse — Centre de commandement du vaisseau",
-	"watch.cockpit_title": "Terminal du cockpit",
+	"watch.cocpit_title": "Terminal du cocpit",
 	"watch.health_title": "Score de santé (Intégrité du réacteur)",
 	"watch.telemetry_title": "Statistiques de télémétrie",
 	"watch.complexity_title": "Tendance de complexité hyperespace",

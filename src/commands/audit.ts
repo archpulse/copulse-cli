@@ -35,14 +35,14 @@ export async function runAudit(dir: string, opts: any = {}) {
 
 		spinner.succeed(chalk.green(`Audit completed! Report saved to ${chalk.bold("AUDIT.md")}`));
 		
-		console.log("\n" + chalk.bold.white("📊 Audit Executive Summary"));
+		console.log("\n" + chalk.bold.white(" Audit Executive Summary"));
 		console.log(chalk.gray("─".repeat(40)));
 		console.log(`${chalk.white("Health Score:")}   ${getScoreColor(score)(score + "/100")}`);
 		console.log(`${chalk.white("Critical Nodes:")} ${result.criticalFiles.length > 0 ? chalk.red(result.criticalFiles.length) : chalk.green("None")}`);
 		console.log(`${chalk.white("God Files:")}      ${result.godFiles.length > 0 ? chalk.yellow(result.godFiles.length) : chalk.green("None")}`);
 		console.log(`${chalk.white("Cycles:")}         ${result.circularDependencies.length > 0 ? chalk.red(result.circularDependencies.length) : chalk.green("None")}`);
 		console.log(chalk.gray("─".repeat(40)));
-		console.log(chalk.cyan("\n💡 Tip: Use 'codepulse explain' to deep dive into specific findings.\n"));
+		console.log(chalk.cyan("\n Tip: Use 'codepulse explain' to deep dive into specific findings.\n"));
 
 	} catch (error: any) {
 		spinner.fail(chalk.red(`Audit failed: ${error.message}`));
@@ -58,29 +58,29 @@ function getScoreColor(score: number) {
 function generateAuditReport(result: any, score: number, stats: any) {
 	const now = new Date().toISOString();
 	
-	return `# 🩺 CodePulse Architectural Audit Report
+	return `#  CodePulse Architectural Audit Report
 
 **Date:** ${now}
 **Project Health Score:** ${score}/100
 
-## 🎯 Executive Summary
+##  Executive Summary
 ${getExecutiveSummary(score, stats)}
 
-## 🏗️ Architectural Landmarks
+## ️ Architectural Landmarks
 
-### 🛡️ Critical Nodes (High Centrality)
+### ️ Critical Nodes (High Centrality)
 These files are the most "important" in your project. A bug here will likely break multiple systems.
 ${result.criticalFiles.map((f: any) => `- **${f.id}** (Centrality: ${f.centrality.toFixed(2)})`).join("\n")}
 
-### 🌋 God Files (High Complexity & Coupling)
+###  God Files (High Complexity & Coupling)
 These files are doing too much and should be considered for decomposition.
 ${result.godFiles.map((f: any) => `- **${f.path}** (Complexity: ${f.complexity}, Lines: ${f.lines})`).join("\n")}
 
-### 🔄 Circular Dependencies
+###  Circular Dependencies
 Circular dependencies make code harder to reason about and can cause runtime issues.
 ${result.circularDependencies.map((c: any) => `- ${c.join(" ➔ ")}`).join("\n")}
 
-## 🚀 Recommended Actions
+##  Recommended Actions
 1. ${stats.circularDependencies > 0 ? "**Break Cycles:** Refactor the identified circular dependencies to improve modularity." : "Architecture is clean from cycles."}
 2. ${stats.godFiles > 0 ? "**Decompose God Files:** Split the identified God Files into smaller, single-responsibility modules." : "No God Files detected. Good job!"}
 3. ${stats.criticalFiles > 0 ? "**Increase Test Coverage:** Ensure Critical Nodes have near-100% test coverage." : "Maintain current modularity."}

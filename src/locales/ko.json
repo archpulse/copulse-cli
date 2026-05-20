@@ -63,7 +63,7 @@
 	"agent.back": "뒤로",
 	"agent.press_enter": "계속하려면 Enter를 누르십시오",
 	"watch.title": "CodePulse — 우주선 명령 센터",
-	"watch.cockpit_title": "조종석 터미널",
+	"watch.cocpit_title": "Cocpit 터미널",
 	"watch.health_title": "건강 점수 (원자로 무결성)",
 	"watch.telemetry_title": "텔레메트리 통계",
 	"watch.complexity_title": "하이퍼스페이스 복잡성 추세",

@@ -63,7 +63,7 @@
 	"agent.back": "Zpět",
 	"agent.press_enter": "Stisknutím klávesy Enter pokračujte",
 	"watch.title": "CodePulse — Velitelské centrum hvězdoletu",
-	"watch.cockpit_title": "Terminál kokpitu",
+	"watch.cocpit_title": "Terminál cocpitu",
 	"watch.health_title": "Skóre zdraví (Integrita reaktoru)",
 	"watch.telemetry_title": "Statistiky telemetrie",
 	"watch.complexity_title": "Trend komplexity hyperprostoru",

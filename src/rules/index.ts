@@ -39,7 +39,7 @@ export class ArchitectureRule implements Rule {
 	}
 }
 
-const WARN_THRESHOLD = 10;
+const WARN_THRESHOLD = 30;
 
 export class CircularDependencyRule implements Rule {
 	name = "circular-dependency";

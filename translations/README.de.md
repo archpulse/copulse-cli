@@ -1,14 +1,16 @@
 <div align="center">
 
-# 🩺 CodePulse CLI
+#  CodePulse CLI
 
 <img src="../logo.svg" alt="CodePulse Logo" width="120" height="120" style="filter: brightness(0) invert(1);" />
 
-### 🚀 Erweiterte Code-Analyse mit chirurgischer Präzision
+###  Fortschrittliche Architektur-Intelligenz & Code-Health-Engine
 
-**Architektur-Intelligenz • Semantische Analyse • Echtzeit-Überwachung**
+**Architektur-Intelligenz • Semantische Modellierung • Echtzeit-Monitoring • KI-Agenten-Bereit**
 
-Tiefgehende Codestruktur-Analyse für große JS/TS- und Python-Projekte
+CodePulse ist eine Architektur-Health-Engine der nächsten Generation, entwickelt für große JavaScript-, TypeScript-, Python- und gemischte Projekte. Sie bietet tiefe, systemische Einblicke in Codestrukturen, Abhängigkeitsrisiken und evolutionäre Trends, sodass Teams und KI-Agenten robuste und wartbare Codebasen mit chirurgischer Präzision aufrechterhalten können.
+
+**v5.2 Evolution:** Mit unserem neuen nichtlinearen Scoring-Modell, der ️ Confidence Metric und dem **Architectural Ghost Mode**.
 
 ![CodePulse Health](../badge.svg)
 [![NPM Version](https://img.shields.io/npm/v/@archpulse/codepulse?style=for-the-badge&color=0ea5e9)](https://www.npmjs.com/package/@archpulse/codepulse)
@@ -17,14 +19,17 @@ Tiefgehende Codestruktur-Analyse für große JS/TS- und Python-Projekte
 
 ---
 
-### 🌍 Sprachen
+###  Mehrsprachige Unterstützung
 [English](../README.md) | [Українська](./README.ua.md) | [Русский](./README.ru.md) | [Čeština](./README.cs.md) | [한국어](./README.ko.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md)
+
+### 📖 Vollständige Dokumentation
+[English](../docs/CODEPULSE_FULL_DOCS.md) | [Українська](./CODEPULSE_FULL_DOCS.ua.md) | [Русский](./CODEPULSE_FULL_DOCS.ru.md) | [Čeština](./CODEPULSE_FULL_DOCS.cs.md) | [한국어](./CODEPULSE_FULL_DOCS.ko.md) | [Deutsch](./CODEPULSE_FULL_DOCS.de.md) | [Français](./CODEPULSE_FULL_DOCS.fr.md)
 
 </div>
 
 ---
 
-## ⚡ Schnellstart
+##  Schnellstart
 
 ### Installation
 
@@ -32,63 +37,126 @@ Tiefgehende Codestruktur-Analyse für große JS/TS- und Python-Projekte
 npm install -g @archpulse/codepulse
 ```
 
-### Erste Analyse
+### Erster Scan
 
 ```bash
-# Analysieren Sie Ihr Projekt
+# Analysieren Sie Ihr Projekt und erstellen Sie einen HTML-Bericht
 codepulse scan .
 
-# Watch-Modus mit Live-Dashboard
+# Starten Sie das interaktive Echtzeit-TUI-Dashboard
 codepulse watch .
 ```
 
 ---
 
-## 🏆 Wettbewerbsvorteil (Bericht von Mythos)
+##  Performance & Analyse-Engines
 
-CodePulse ist das einzige Tool, das AST-statische Analyse, Git-basierte Churn- & Kopplungs-Analyse, eine Time Machine zur Verfolgung architektonischer Verschlechterung, Runtime-Profiler-Korrelation und eine native MCP-Integration für KI-Agenten-Workflows nahtlos vereint. Weder SonarQube, noch CodeClimate, noch ESLint bieten diese Kombination aus "wie es war, wie es ist und was man jetzt sofort per KI dagegen tun kann".
+CodePulse bietet zwei verschiedene Analysepfade, die für unterschiedliche Workflows optimiert sind. Wir erstellen ein umfassendes systemisches Modell Ihres gesamten Projekts, das weit über standardmäßiges dateibasiertes Linting hinausgeht.
 
-## 🎯 Hauptfunktionen
+### Fast Mode (Ultraschnelles Scannen)
+*Fokus: Sofortiges Feedback zur grundlegenden Architekturgesundheit.*
 
-| Funktion | Beschreibung |
-|---------|-------------|
-| **🏗️ Architektur-Radar** | Definieren Sie Ebenen und erfassen Sie Grenzverletzungen automatisch |
-| **🧠 Semantische Duplikate** | AST-Hashing findet identische Logik, nicht nur identische Zeilen |
-| **⚡ Watch-Modus** | Interaktives TUI-Dashboard, das sich während des Codierens aktualisiert |
-| **🎨 Schönes CLI** | Reiche Farben, ASCII-Art, klare Beispiele |
-| **🌐 7 Sprachen** | Verwenden Sie `--lang` zum Wechsel zwischen Sprachen |
-| **📜 Lizenzgenerator** | Erstellen Sie 10+ Arten von Open-Source-Lizenzen sofort |
+| Tool | Engine | Laufzeit (s) |
+|------|--------|--------------|
+| **ESLint** | Baseline | ~4.8s |
+| **CodePulse** | **Oxlint Engine** | **~2.8s** |
+
+### Extended Analysis Mode (Volle Ökosystem-Kompatibilität)
+*Fokus: Tiefe architektonische Einblicke, komplexe Abhängigkeitsanalysen und volle ESLint-Regelkompatibilität.*
+
+| Tool | Engine | Laufzeit (s) |
+|------|--------|--------------|
+| **ESLint** | Raw Baseline | ~3.3s |
+| **CodePulse** | **ESLint + Systemic Analysis** | **~5.5s** |
+
+> **Warum der Unterschied?**
+> Im **Extended Analysis Mode** führt CodePulse die gesamte ESLint-Suite Ihres Projekts aus **plus** seine eigene systemische Analyse (Abhängigkeitsgraph, Zyklen-Erkennung, Prüfung architektonischer Grenzen und historische Fluktuation). Das Ergebnis ist ein einheitlicher Bericht, der Ökosystem-Standard-Linting mit tiefer struktureller Intelligenz kombiniert.
 
 ---
 
-## 📋 Alle Befehle
+##  Scan-Modi & Engines
+
+### Engine-Auswahl
+
+```bash
+# Automatische Erkennung (Standard)
+# Verwendet ESLint, falls eine Konfiguration gefunden wird, andernfalls Oxlint
+codepulse scan .
+
+# Ultraschnellen Modus erzwingen (Oxlint-basiert)
+codepulse scan . --engine oxlint
+
+# Erweiterten Analysemodus erzwingen (höhere Präzision & Kompatibilität)
+codepulse scan . --engine eslint
+# oder
+codepulse scan . --precision
+```
+
+### Verbose / Debug-Modi
+
+```bash
+# Nur Probleme auf Programmebene anzeigen
+codepulse scan . -d
+
+# Linter-Debug-Modus (zeigt Rohausgaben der zugrunde liegenden Tools)
+codepulse scan . -ld
+```
+
+---
+
+##  Kernfunktionen & Wettbewerbsvorteil
+
+CodePulse ist das einzige Tool, das AST-statische Analyse, Git-basierte Fluktuation & Kopplungsanalyse und native MCP-Integration für KI-Agenten-Workflows nahtlos vereint. Optimiert für moderne Entwicklungsumgebungen, beantwortet es die Fragen: „Wie es war, wie es ist und was als Nächstes zu tun ist“.
+
+| Feature | Beschreibung |
+|---------|-------------|
+| **️ Architektur-Radar** | Schichten definieren und Grenzverletzungen automatisch erkennen |
+| ** Semantische Duplikate** | AST-basiertes strukturelles Hashing findet identische Logik, nicht nur Zeilen |
+| ** Circular Dependency Breaker** | Zirkuläre Importe und Abhängigkeitsschleifen erkennen und visualisieren |
+| ** Echtzeit-Watch-Modus** | Interaktives TUI-Dashboard, das sich beim Codieren aktualisiert |
+| ** Parallele Pipeline** | Kernanalyse, schnelle Linter und Sicherheitschecks laufen gleichzeitig |
+| ** Intelligentes Caching** | Ergebnisse von unveränderten Dateien effizient wiederverwenden |
+| **️ Auto-Linter-Setup** | Installiert automatisch erforderliche externe Linter für Ihr Projekt |
+| ** Professionelle TUI/CLI** | Satte Farben, interaktive Visualisierungen und klares Feedback |
+| ** 7 Sprachen Unterstützung** | Vollständige Lokalisierung für globale Entwicklungsteams |
+| ** Lizenz-Management** | Open-Source-Lizenzen sofort generieren und verifizieren |
+
+---
+
+##  Befehlsreferenz
+
+### Primäre Befehle
 
 | Befehl | Beschreibung |
 |---------|-------------|
-| `codepulse scan [dir]` | Vollständige Analyse + HTML-Bericht + Abzeichen |
-| `codepulse scan [dir] -d` | Nur programmbezogene Probleme |
-| `codepulse scan [dir] -ld` | Nur Linter-Debug-Details |
-| `codepulse scan [dir] -diw` | Warnungen ignorieren |
-| `codepulse scan [dir] -ldiw` | Linter-Debug + Warnungen ignorieren |
-| `codepulse watch [dir]` | Interaktives Live-TUI-Dashboard |
-| `codepulse install-deps` | Installieren projektspezifischer externer Linter |
-| `codepulse mcp` | Model Context Protocol (MCP) Server für KI-Agenten starten |
-| `codepulse setup-mcp` | MCP-Konfiguration und Agenten-Regeldateien generieren |
-| `codepulse plugins list` | Liste aller verfügbaren Plugins mit Metadaten |
-| `codepulse license <type>` | LICENSE-Datei generieren (mit, apache, bsd, gpl usw.) |
-| `codepulse stats [dir]` | Schnelle Projektstatistiken in der Konsole |
-| `codepulse verify [dir]` | **[GOD TIER]** Tiefenprüfung des Projekts (Build, Typen, Tests) |
-| `codepulse detect-reward-hacking` | KI-Schummelmuster und Benchmark-Hacks erkennen |
-| `codepulse audit [dir]` | **[NEW]** Tiefe architektonische Prüfung + AUDIT.md |
-| `codepulse synth [dir]` | **[NEW]** Synthetischen Belastungstestplan generieren |
-| `codepulse ghost <file>` | **[NEW]** Architektonischen Auswirkungsradius einer Datei vorhersagen |
-| `codepulse explain [topic]` | Detaillierte Erklärung spezifischer Probleme |
+| `codepulse scan [dir]` | Vollständige Analyse + HTML-Bericht + Status-Badge |
+| `codepulse watch [dir]` | Interaktives Echtzeit-TUI-Dashboard |
+| `codepulse verify [dir]` | **[GOD TIER]** Tiefe Verifizierung: Build, Typecheck und Tests |
+| `codepulse audit [dir]` | **[NEW]** Umfassendes Architektur-Audit und `AUDIT.md`-Erstellung |
+| `codepulse ghost <file>` | **[NEW]** Architektonischen „Blast Radius“ von Änderungen vorhersagen |
+| `codepulse mcp` | Startet den Model Context Protocol (MCP) Server für KI-Agenten |
+| `codepulse setup-mcp` | Erstellt MCP-Konfiguration und Agent-Regeldateien |
+| `codepulse stats [dir]` | Schnelle Projektstatistiken und Gesundheitsübersicht |
+| `codepulse explain [topic]` | Detaillierte Erklärungen und Abhilfe für spezifische Probleme |
+
+### Erweiterte Analysen
+
+| Befehl | Beschreibung |
+|---------|-------------|
+| `codepulse pr-risk [dir]` | Architektonisches Risiko von Pull-Request-Änderungen bewerten |
+| `codepulse coupling [dir]` | „Temporal Coupling“ erkennen (Dateien, die sich gemeinsam ändern) |
+| `codepulse health-trend` | Entwicklung des Health-Scores über die Zeit visualisieren |
+| `codepulse heatmap [dir]` | Interaktive TUI-Heatmap der Risikozonen der Codebasis |
+| `codepulse diff <branch>` | Architekturgesundheit zwischen Branches vergleichen |
+| `codepulse time-machine` | Historie und Evolution des Abhängigkeitsgraphen analysieren |
+| `codepulse profile` | Profiler-Daten mit Code-Komplexität korrelieren |
+| `codepulse synth [dir]` | Synthetischen Stresstest-Plan für Ihre Architektur erstellen |
 
 ---
 
-## 🏗️ Architekturregeln
+## ️ Architektur-Governance
 
-Definieren Sie Ihre Projektstruktur und Grenzen in `.codepulse.json`:
+Erzwingen Sie die Struktur und Grenzen Ihres Projekts mit der `.codepulse.json`:
 
 ```json
 {
@@ -117,213 +185,165 @@ Definieren Sie Ihre Projektstruktur und Grenzen in `.codepulse.json`:
 
 ---
 
-## 🔌 Plugin-System
+##  Plugin-System
 
-Erstellen Sie benutzerdefinierte Analyseregeln mit CodePulses leistungsstarkem Plugin-System.
+Erweitern Sie CodePulse um benutzerdefinierte Analyseregeln, die auf Ihr Team zugeschnitten sind.
 
-### Plugin erstellen
+### Ein Plugin erstellen
 
-Erstellen Sie ein Plugin im Verzeichnis `~/.config/codepulse/plugins`:
+Erstellen Sie ein TypeScript/JavaScript-Plugin im `plugins/`-Verzeichnis Ihres Projekts:
 
 ```typescript
 import { Rule, AnalysisContext, Issue } from '@archpulse/codepulse';
 
-export default class MyAnalysisPlugin implements Rule {
-  name = 'my-custom-plugin';
-  description = 'Mein benutzerdefiniertes Analyse-Plugin';
+export default class CustomQualityRule implements Rule {
+  name = 'custom-quality-rule';
+  description = 'Stellt sicher, dass teamspezifische Standards erfüllt werden';
   version = '1.0.0';
-  author = 'Ihr Name';
   category = 'code-quality';
 
   run(context: AnalysisContext): Issue[] {
-    // Ihre Analyselogik
+    // Benutzerdefinierte Analyselogik
     return [];
   }
 }
 ```
 
-### Geladene Plugins anzeigen
-
-```bash
-codepulse plugins list
-codepulse plugins list --json
-```
-
-📚 **[Erfahren Sie mehr über Plugins →](../docs/PLUGINS.md)**
+ **[Plugin-Entwicklung erkunden →](../docs/PLUGINS.md)**
 
 ---
 
-## 🤖 KI-Agenten-Unterstützung (MCP)
+##  KI-Agenten-Integration (MCP)
 
-CodePulse enthält einen nativen **Model Context Protocol (MCP)** Server, der es KI-Agenten (wie Claude, Cursor und anderen) ermöglicht, eine tiefe architektonische Analyse Ihres Codes durchzuführen.
+CodePulse verfügt über einen nativen **Model Context Protocol (MCP)** Server, der es KI-Assistenten (Claude, Cursor etc.) ermöglicht, Architekturanalysen auf Expertenniveau durchzuführen.
 
-### Setup für KI-Agenten
+### Setup für KI-Assistenten
 
 ```bash
-# MCP-Konfiguration und Agenten-Regeln generieren
+# MCP konfigurieren und IDE-spezifische Regeln erstellen
 codepulse setup-mcp
 ```
 
-Dieser Befehl wird:
-1. Ihr MCP-kompatibles KI-IDE konfigurieren.
-2. `.cursorrules`, `.clinerules` und `CODEX.md` in Ihrem Projekt-Root generieren.
-3. "Architektonische Intelligenz" für Ihren KI-Assistenten aktivieren.
+Dieser Befehl erstellt optimierte Regeln für verschiedene IDEs und Agenten (`.cursorrules`, `.clinerules`, `CLAUDE.md` etc.) und weist sie an, CodePulse-Tools für tieferen Kontext zu nutzen.
 
-### Verfügbare Agenten-Tools (17+ Tools)
+### Agent-spezifische Tools (17+ Tools)
 
 | Tool | Beschreibung |
 |------|-------------|
-| `codepulse_identity` | Projekt-Gesundheitscheck und Identifizierung kritischer Dateien |
-| `get_file_context` | Architektonisches Dossier der Datei (Beziehungen, Risiko, Komplexität) |
-| `predict_change_impact` | Vorhersage der Auswirkungen von Änderungen (Blast Radius) |
-| `find_similar_functions` | Suche nach semantisch ähnlicher Logik via AST |
-| `suggest_split_strategy` | Dekompositionsstrategie für God Files |
-| `simulate_edit` | Validierung von Änderungen vor der Anwendung |
+| `codepulse_identity` | Health-Score abrufen und kritische „God Files“ identifizieren |
+| `get_file_context` | Tiefes Architektur-Dossier (Kopplung, Risiko, Komplexität) einer Datei |
+| `predict_change_impact` | Transitiven „Blast Radius“ einer Symboländerung vorhersagen |
+| `optimize_context` | **[NEW]** Minimale relevante Dateien für ein Ziel identifizieren |
+| `find_similar_functions` | AST-basierte strukturelle Duplikatsuche im gesamten Projekt |
+| `suggest_split_strategy` | Konkreter Dekompositionsplan für große Dateien |
+| `simulate_edit` | Vorgeschlagene Codeänderungen gegen Architekturregeln validieren |
 
 ---
 
-## 📚 Dokumentation
+## ️ CI/CD-Integration
 
-- **📐 [Architektur und interne Workflows](../docs/ARCHITECTURE.md)** — Verstehen Sie, wie CodePulse unter der Haube funktioniert
-- **🔌 [Plugin-System-Entwicklung](../docs/PLUGINS.md)** — Erstellen Sie Ihre eigenen Analyseregeln
+Automatisieren Sie Architektur-Reviews in Ihren GitHub-Workflows.
 
----
+```yaml
+- name: CodePulse Review
+  uses: archpulse/codepulse@v5
+  with:
+    command: 'review'
+    github_token: ${{ secrets.GITHUB_TOKEN }}
+```
 
-## 🚀 Architektonische Performance
-
-CodePulse ist eine **Plattform für architektonische Intelligenz**. Während Standard-Linter isolierte Syntax analysieren, berechnet CodePulse den systemischen Zustand Ihrer gesamten Projektstruktur, Abhängigkeiten und evolutionären Risiken.
-
-### Performance-Effizienz: Systemische vs. traditionelle Analyse
-
-Wir verwenden traditionelles statisches Linting (ESLint) als Benchmark, um die Effizienz unserer systemischen Analyse-Engine zu demonstrieren.
-
-| Fähigkeit | Traditionelles statisches Linting | CodePulse (Systemisch) |
-|-----------|:---------------------------------:|:----------------------:|
-| **Analysemethode** | Datei-basiert | **Gesamtprojekt-Strukturell** |
-| **Kontextmodell** | Isolierter AST-Kontext | **Persistenter Projektgraph** |
-| Analysestil | Regelorientiert | **Strukturell + Pattern-aware** |
-| **Durchschnittliche Laufzeit**| ~4.8s | **~2.8s** |
-| **Arbeits-RAM** | ~103 MB | **~175 MB** |
-
-> **Hinweis**: ESLint wird hier als bekannte dateiorientierte statische Analyse-Basis verwendet, nicht als direkter funktionsgleicher Vergleich.
-> **Benchmark**: 27k LOC Projekt | Durchschnitt aus 5 Durchläufen | Kaltstarts | Intel i3-1005G1 / 8GB RAM.
-> Vollständige Methodik in [BENCHMARKS.md](../docs/BENCHMARKS.md).
-
+**CI-Funktionen:**
+- **Review:** PR-Zusammenfassungen und Impact-Analysen direkt auf GitHub posten.
+- **Verify:** Build-, Typecheck- und Test-Erfolgsraten erzwingen.
+- **Audit:** `AUDIT.md`-Artefakte für jeden Build generieren.
 
 ---
+
+##  Visualisierungen
 
 <table>
   <tr>
     <td align="center">
-      <img src="../screenshots/report.png" alt="HTML-Bericht" width="250"/>
-      <br><strong>HTML-Bericht</strong>
+      <img src="../screenshots/report.png" alt="HTML Report" width="250"/>
+      <br><strong>Interaktiver HTML-Bericht</strong>
     </td>
     <td align="center">
-      <img src="../screenshots/critical-node.png" alt="Kritische Knoten" width="250"/>
-      <br><strong>Kritische Abhängigkeiten</strong>
+      <img src="../screenshots/coupling.png" alt="Temporal Coupling" width="250"/>
+      <br><strong>Temporal Coupling Analytik</strong>
     </td>
     <td align="center">
-      <img src="../screenshots/high-complexity.png" alt="Komplexitätsanalyse" width="250"/>
-      <br><strong>Komplexitätsanalyse</strong>
+      <img src="../screenshots/ghost.png" alt="Ghost Mode" width="250"/>
+      <br><strong>Architectural Ghost Mode</strong>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="../screenshots/god-file.png" alt="God Files" width="250"/>
-      <br><strong>God-File-Erkennung</strong>
+      <img src="../screenshots/health_trend.png" alt="Health Trend" width="250"/>
+      <br><strong>Entwicklung des Health-Scores</strong>
     </td>
     <td align="center">
-      <img src="../screenshots/duplication.png" alt="Code-Duplikation" width="250"/>
-      <br><strong>Semantische Duplikation</strong>
+      <img src="../screenshots/heatmap.png" alt="Risk Heatmap" width="250"/>
+      <br><strong>Interaktive Risiko-Heatmap</strong>
     </td>
     <td align="center">
-      <img src="../screenshots/dependency-vulnerability.png" alt="Sicherheitslücken" width="250"/>
-      <br><strong>Abhängigkeitsprobleme</strong>
+      <img src="../screenshots/watch_improved.png" alt="Real-time TUI" width="250"/>
+      <br><strong>Fortgeschrittenes TUI-Dashboard</strong>
     </td>
   </tr>
 </table>
 
 ---
 
-## 🌐 Lokalisierung
+##  Lokalisierung
+
+Vollständige Unterstützung für mehrere Sprachen:
 
 ```bash
-# Französisch
+# Hilfe auf Französisch anzeigen
 codepulse --help --lang fr
 
-# Ukrainisch
+# Scan auf Ukrainisch
 codepulse scan . --lang ua
 
-# Deutsch
+# Watch auf Deutsch
 codepulse watch . --lang de
 ```
 
-**Unterstützte Sprachen:** English, Українська, Русский, Čeština, 한국어, Deutsch, Français
+**Unterstützt:** English, Українська, Русский, Čeština, 한국어, Deutsch, Français
 
 ---
 
-## 💡 Anwendungsfälle
+##  Systemanforderungen
 
-### 🏢 Unternehmensanwendungen
-- Setzen Sie Architekturgrenzen in Teams durch
-- Identifizieren Sie kritische Knoten, die mehrere Dienste beeinflussen
-- Überwachen Sie Code-Komplexitätstrends
-
-### 🎯 Leistungsoptimierung
-- Finden und refaktorieren Sie hochkomplexe Funktionen
-- Erkennen und beseitigen Sie semantische Code-Duplikation
-- Analysieren Sie Abhängigkeitsketten auf Engpässe
-
-### 🛡️ Codequalität
-- Kontinuierliche Architekturüberwachung im Watch-Modus
-- Automatische Lizenzkonformitätsprüfung
-- Plugin-basierte benutzerdefinierte Regeln für Ihre Team-Standards
+- **Node.js**: 16.0.0+
+- **BS**: Linux, macOS, Windows
+- **RAM**: 512MB (1GB+ empfohlen für große Projekte)
 
 ---
 
-## 📦 Systemanforderungen
+##  Mitwirken
 
-- **Node.js**: 16.0.0 oder höher
-- **npm**: 6.0.0 oder höher (oder yarn/pnpm)
-- **OS**: Linux, macOS oder Windows
-- **RAM**: 512MB Minimum (1GB+ empfohlen für große Projekte)
-
----
-
-## 🤝 Zum Projekt beitragen
+Beiträge sind willkommen! Bitte lesen Sie unseren [Leitfaden für Mitwirkende](../CONTRIBUTING.md).
 
 ```bash
-# Repository klonen
 git clone https://github.com/archpulse/codepulse-cli.git
-cd codepulse-cli
-
-# Abhängigkeiten installieren
 npm install
-
-# Tests ausführen
 npm test
-
-# Projekt bauen
-npm run build
-
-# Lokal testen
 npm run dev -- scan .
 ```
 
 ---
 
-## 📄 Lizenz
+##  Lizenz
 
-MIT-Lizenz © 2024 archpulse
-
-Siehe [LICENSE](../LICENSE) für Details.
+MIT License © 2024 ArchPulse
 
 ---
 
 <div align="center">
 
-### ⭐ Gefällt Ihnen CodePulse? Geben Sie uns einen Stern auf GitHub!
+###  Lieben Sie CodePulse? Geben Sie uns einen Stern auf GitHub!
 
-**Erstellt mit ❤️ von archpulse**
+**archpulse**
 
 </div>

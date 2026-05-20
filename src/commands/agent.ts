@@ -305,7 +305,7 @@ export async function runTuiConfig() {
 						value: p.name,
 					})),
 					new inquirer.Separator(),
-					{ name: `👋 ${t("agent.exit")}`, value: "exit" },
+					{ name: ` ${t("agent.exit")}`, value: "exit" },
 				],
 			},
 		]);
@@ -326,11 +326,11 @@ export async function runTuiConfig() {
 				name: "action",
 				message: `What would you like to do with '${prompt.name}'?`,
 				choices: [
-					{ name: "⭐ Set as Default", value: "set_default" },
-					{ name: "📝 Change/Edit", value: "edit" },
-					{ name: "🗑️  Delete", value: "delete", disabled: isBuiltIn ? "Built-in prompts cannot be deleted" : false },
-					{ name: "🚀 Apply to Agent", value: "apply" },
-					{ name: "↩ Back", value: "back" },
+					{ name: " Set as Default", value: "set_default" },
+					{ name: " Change/Edit", value: "edit" },
+					{ name: "️  Delete", value: "delete", disabled: isBuiltIn ? "Built-in prompts cannot be deleted" : false },
+					{ name: " Apply to Agent", value: "apply" },
+					{ name: " Back", value: "back" },
 				],
 			},
 		]);

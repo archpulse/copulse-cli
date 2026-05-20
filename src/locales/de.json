@@ -63,7 +63,7 @@
 	"agent.back": "Zurück",
 	"agent.press_enter": "Drücken Sie die Eingabetaste, um fortzufahren",
 	"watch.title": "CodePulse — Raumschiff-Kommandozentrale",
-	"watch.cockpit_title": "Cockpit-Terminal",
+	"watch.cocpit_title": "Cocpit-Terminal",
 	"watch.health_title": "Gesundheitsbewertung (Reaktorintegrität)",
 	"watch.telemetry_title": "Telemetrie-Statistiken",
 	"watch.complexity_title": "Hyperraum-Komplexitätstrend",

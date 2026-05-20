@@ -50,7 +50,7 @@ const TOOLTIPS = {
 function infoIcon(type: keyof typeof TOOLTIPS): string {
 	const t = TOOLTIPS[type];
 	return `<span class="info-icon" tabindex="0">
-    ℹ
+    
     <span class="tooltip">
       <strong>${t.title}</strong><br>
       ${t.body}<br>
@@ -63,7 +63,7 @@ function sectionIcon(type: keyof typeof TOOLTIPS, color: string): string {
 	const t = TOOLTIPS[type];
 	return `<span class="icon" style="background:${color}"></span>
     ${t.title}s
-    <span class="section-info" tabindex="0">ℹ
+    <span class="section-info" tabindex="0">
       <span class="tooltip">
         <strong>${t.title}</strong><br>
         ${t.body}<br>
@@ -213,7 +213,7 @@ ${getCss()}
       <thead><tr><th>Location</th><th>Issue</th><th>Recommendation</th></tr></thead>
       <tbody>${vulnerabilityRows}</tbody>
     </table>`
-				: '<div class="empty" style="padding:24px">✅ No security vulnerabilities detected</div>'
+				: '<div class="empty" style="padding:24px"> No security vulnerabilities detected</div>'
 		}
   </div>
 
@@ -228,7 +228,7 @@ ${getCss()}
       <thead><tr><th>File</th><th>Complexity</th><th>Churn (6m)</th><th>Risk Score</th></tr></thead>
       <tbody>${hotspotRows}</tbody>
     </table>`
-				: '<div class="empty" style="padding:24px">✅ No hotspots detected</div>'
+				: '<div class="empty" style="padding:24px"> No hotspots detected</div>'
 		}
   </div>
 
@@ -258,7 +258,7 @@ ${getCss()}
       <thead><tr><th>File</th><th>Export Name</th></tr></thead>
       <tbody>${deadRows}</tbody>
     </table>`
-				: '<div class="empty" style="padding:24px">✅ No dead exports detected</div>'
+				: '<div class="empty" style="padding:24px"> No dead exports detected</div>'
 		}
   </div>
 
@@ -273,7 +273,7 @@ ${getCss()}
       <thead><tr><th>File</th><th>Lines</th><th>Imports</th><th>Complexity</th></tr></thead>
       <tbody>${godRows}</tbody>
     </table>`
-				: '<div class="empty" style="padding:24px">✅ No god files detected</div>'
+				: '<div class="empty" style="padding:24px"> No god files detected</div>'
 		}
   </div>
 
@@ -288,7 +288,7 @@ ${getCss()}
       <thead><tr><th>File</th><th>In-Degree</th><th>Out-Degree</th><th>Centrality</th></tr></thead>
       <tbody>${criticalRows}</tbody>
     </table>`
-				: '<div class="empty" style="padding:24px">✅ No critical nodes</div>'
+				: '<div class="empty" style="padding:24px"> No critical nodes</div>'
 		}
   </div>
 

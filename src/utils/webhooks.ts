@@ -126,11 +126,11 @@ function buildWebhookContext(
 	const gitInfo = getGitInfo(dir);
 	const projectName = path.basename(dir);
 
-	const risksText = `• 🏗️ God Files: ${result.godFiles.length}
-• 🔗 Circular Dependencies: ${result.circularDependencies.length}
-• 👻 Critical Central Nodes: ${result.criticalFiles.length}
-• 💀 Dead Exports: ${result.deadExports.length}
-• 🔥 Complexity Hotspots: ${result.hotspots.length}`;
+	const risksText = `• ️ God Files: ${result.godFiles.length}
+•  Circular Dependencies: ${result.circularDependencies.length}
+•  Critical Central Nodes: ${result.criticalFiles.length}
+•  Dead Exports: ${result.deadExports.length}
+•  Complexity Hotspots: ${result.hotspots.length}`;
 
 	return { projectName, gitInfo, score, threshold, risksText };
 }
@@ -139,7 +139,7 @@ function buildWebhookContext(
 
 async function deliverSlack(webhookUrl: string, ctx: WebhookContext): Promise<string> {
 	if (isPlaceholder(webhookUrl)) {
-		return "⚠ Slack webhook skipped: Placeholder URL detected";
+		return " Slack webhook skipped: Placeholder URL detected";
 	}
 
 	try {
@@ -149,7 +149,7 @@ async function deliverSlack(webhookUrl: string, ctx: WebhookContext): Promise<st
 					type: "header",
 					text: {
 						type: "plain_text",
-						text: "🚨 CodePulse: Architectural Drift Detected!",
+						text: " CodePulse: Architectural Drift Detected!",
 						emoji: true,
 					},
 				},
@@ -164,7 +164,7 @@ async function deliverSlack(webhookUrl: string, ctx: WebhookContext): Promise<st
 					type: "section",
 					text: {
 						type: "mrkdwn",
-						text: `*Health Score:* \`${ctx.score}/100\` (Threshold: \`${ctx.threshold}%\`) 🔴`,
+						text: `*Health Score:* \`${ctx.score}/100\` (Threshold: \`${ctx.threshold}%\`) `,
 					},
 				},
 				{ type: "divider" },
@@ -186,14 +186,14 @@ async function deliverSlack(webhookUrl: string, ctx: WebhookContext): Promise<st
 
 async function deliverDiscord(webhookUrl: string, ctx: WebhookContext): Promise<string> {
 	if (isPlaceholder(webhookUrl)) {
-		return "⚠ Discord webhook skipped: Placeholder URL detected";
+		return " Discord webhook skipped: Placeholder URL detected";
 	}
 
 	try {
 		const payload = {
 			embeds: [
 				{
-					title: "🚨 Architectural Drift Alert — Health Score Low",
+					title: " Architectural Drift Alert — Health Score Low",
 					description: `**Commit:** \`${ctx.gitInfo.commitHash}\` by **${ctx.gitInfo.author}**\n**Message:** "${ctx.gitInfo.message}"`,
 					color: 15158332, // Red: #e74c3c
 					fields: [
@@ -226,7 +226,7 @@ async function deliverTelegram(
 	ctx: WebhookContext,
 ): Promise<string> {
 	if (isPlaceholder(token) || isPlaceholder(chatId)) {
-		return "⚠ Telegram webhook skipped: Placeholder credentials detected";
+		return " Telegram webhook skipped: Placeholder credentials detected";
 	}
 
 	try {
@@ -236,14 +236,14 @@ async function deliverTelegram(
 		const escapedMsg = escapeTelegramMarkdown(ctx.gitInfo.message);
 		const escapedRisks = escapeTelegramMarkdown(ctx.risksText);
 
-		const text = `*🚨 CodePulse: Architectural Drift Detected\\!*
+		const text = `* CodePulse: Architectural Drift Detected\\!*
 
 *Project:* \`${escapedProject}\`
 *Branch:* \`${ctx.gitInfo.branch}\`
 *Commit:* \`${ctx.gitInfo.commitHash}\` by *${escapedAuthor}*
 *Message:* _${escapedMsg}_
 
-*Health Score:* \`${ctx.score}/100\` \\(Threshold: ${ctx.threshold}%\\) 🔴
+*Health Score:* \`${ctx.score}/100\` \\(Threshold: ${ctx.threshold}%\\) 
 
 *Architectural Risks Detected:*
 ${escapedRisks}`;

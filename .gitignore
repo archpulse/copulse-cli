@@ -42,3 +42,12 @@ tsconfig.tsbuildinfo
 *.swp
 
 biome.json
+
+# Local developer scripting & tape files
+shot.sh
+shot.tape
+gif.sh
+test.tape
+*.ansi
+scratch/*.tape
+

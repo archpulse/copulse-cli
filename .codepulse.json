@@ -1,5 +1,5 @@
 {
-  "exclude": ["benchmark", "dist", "node_modules", "extensions"],
+  "exclude": ["benchmark", "dist", "node_modules", "extensions", "scratch"],
   "rootDir": "src",
   "godFileLines": 500,
   "godFileImports": 20,

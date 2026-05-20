@@ -369,5 +369,23 @@ function contentHash(content: string): string {
 
 function isSupportedFile(filePath: string): boolean {
 	const ext = path.extname(filePath).toLowerCase();
-	return SUPPORTED_EXTENSIONS.has(ext);
+	if (!SUPPORTED_EXTENSIONS.has(ext)) return false;
+
+	const normalized = filePath.replace(/\\/g, "/");
+	const parts = normalized.split("/");
+	const excludeDirs = ["node_modules", "dist", "build", "benchmark", "test", "spec", "scratch"];
+	if (parts.some(p => excludeDirs.includes(p))) {
+		return false;
+	}
+
+	if (
+		normalized.endsWith(".test.ts") ||
+		normalized.endsWith(".spec.ts") ||
+		normalized.endsWith(".test.js") ||
+		normalized.endsWith(".spec.js")
+	) {
+		return false;
+	}
+
+	return true;
 }

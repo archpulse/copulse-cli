@@ -26,7 +26,7 @@ export async function runSynth(dir: string, opts: any = {}) {
 
 		spinner.succeed(chalk.green(`Synthetic Test Plan saved to ${chalk.bold("STRESS_TEST_PLAN.md")}`));
 		
-		console.log("\n" + chalk.bold.white("🧪 Synthetic Test Strategy"));
+		console.log("\n" + chalk.bold.white(" Synthetic Test Strategy"));
 		console.log(chalk.gray("─".repeat(40)));
 		targets.forEach(t => {
 			const name = (t as any).id || (t as any).path;
@@ -42,22 +42,22 @@ export async function runSynth(dir: string, opts: any = {}) {
 function generateTestPlan(targets: any[], result: any) {
 	const now = new Date().toISOString();
 	
-	return `# 🧪 CodePulse Synthetic Test Plan
+	return `#  CodePulse Synthetic Test Plan
 
 **Generated:** ${now}
 **Target Nodes:** ${targets.length}
 
-## 🚀 Overview
+##  Overview
 This plan identifies high-risk architectural nodes and proposes specific test scenarios to ensure system stability.
 
-## 🎯 Priority Targets
+##  Priority Targets
 
 ${targets.map(t => {
 	const name = t.id || t.path;
 	const type = t.centrality ? "Critical Node" : "God File";
 	const reason = t.centrality ? `Centrality: ${t.centrality.toFixed(2)}` : `Complexity: ${t.complexity}`;
 	
-	return `### 📍 ${path.basename(name)} (${type})
+	return `###  ${path.basename(name)} (${type})
 - **Path:** \`${name}\`
 - **Risk Factor:** ${reason}
 - **Proposed Test Scenarios:**
@@ -68,7 +68,7 @@ ${targets.map(t => {
 `;
 }).join("\n")}
 
-## 🛠️ Implementation Heuristics
+## ️ Implementation Heuristics
 1. **Mock Everything:** Since these nodes are highly coupled, use intensive mocking for outbound calls.
 2. **Fuzzing:** Use fuzz testing on the primary exported functions of these modules.
 3. **Snapshot Testing:** For God Files, use snapshot testing for large state objects.

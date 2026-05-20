@@ -11,7 +11,7 @@ function trackCall(name: string, args: any): string | null {
 	const count = (CALL_HISTORY.get(key) || 0) + 1;
 	CALL_HISTORY.set(key, count);
 	if (count > 3) {
-		return `⚠️ LOOP DETECTED: You have called ${name} with these exact arguments ${count} times in this session. Consider if you are stuck in a cycle.`;
+		return `️ LOOP DETECTED: You have called ${name} with these exact arguments ${count} times in this session. Consider if you are stuck in a cycle.`;
 	}
 	return null;
 }
@@ -21,10 +21,10 @@ function addRiskIndicators(sections: string[], fileNode: any, result: any) {
 	const isHotspot = result.hotspots.some((h: any) => h.file === fileNode.relativePath);
 
 	if (isCritical) {
-		sections.push("🚨 **CRITICAL NODE**: This file is a central dependency in the project. Any change here has a high probability of causing regressions across the system.");
+		sections.push(" **CRITICAL NODE**: This file is a central dependency in the project. Any change here has a high probability of causing regressions across the system.");
 	}
 	if (isHotspot) {
-		sections.push("🔥 **HOTSPOT**: This file has high complexity and high change frequency. It is prone to bugs.");
+		sections.push(" **HOTSPOT**: This file has high complexity and high change frequency. It is prone to bugs.");
 	}
 }
 
@@ -36,7 +36,7 @@ function addDependentsSection(sections: string[], dependents: Set<string>) {
 			sections.push(`- ${d}`);
 		}
 		sections.push("");
-		sections.push("⚠️ Recommendation: After changing this symbol, verify its usage in the files listed above. If you are changing an export's signature, you MUST update these files.");
+		sections.push("️ Recommendation: After changing this symbol, verify its usage in the files listed above. If you are changing an export's signature, you MUST update these files.");
 	} else {
 		sections.push("_No direct dependents found for this file. The change blast radius is likely localized._");
 	}
@@ -132,13 +132,13 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 		);
 
 		const sections: string[] = [];
-		sections.push("# 🏛️ Architecture Review Report");
+		sections.push("# ️ Architecture Review Report");
 		sections.push("");
 
 		if (violations.length === 0) {
-			sections.push("✅ No architectural violations found. The codebase remains healthy.");
+			sections.push(" No architectural violations found. The codebase remains healthy.");
 		} else {
-			sections.push(`❌ Found ${violations.length} architectural issues that need attention:`);
+			sections.push(` Found ${violations.length} architectural issues that need attention:`);
 			sections.push("");
 			for (const v of violations) {
 				sections.push(`### [${v.severity.toUpperCase()}] ${v.type}`);
@@ -151,7 +151,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 
 		const hotspots = result.hotspots.slice(0, 3);
 		if (hotspots.length > 0) {
-			sections.push("## 🔥 Top Risk Areas (Hotspots)");
+			sections.push("##  Top Risk Areas (Hotspots)");
 			sections.push("These files are complex and change often. They are good candidates for refactoring to improve maintainability.");
 			for (const h of hotspots) {
 				sections.push(`- **${h.file}**: Risk ${h.score.toFixed(2)} (Complexity: ${h.complexity}, Churn: ${h.churn})`);
@@ -186,7 +186,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 		}
 
 		return {
-			content: [{ type: "text", text: "✅ Memory stored successfully. I will remember this in future sessions for this project." }],
+			content: [{ type: "text", text: " Memory stored successfully. I will remember this in future sessions for this project." }],
 		};
 	},
 
@@ -206,7 +206,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 			}
 
 			const sections: string[] = [];
-			sections.push("# 🧠 Project Memories");
+			sections.push("#  Project Memories");
 			sections.push("The following contextual/architectural facts were recorded previously:");
 			sections.push("");
 			for (const m of memories) {
@@ -233,20 +233,20 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 		const fileNode = analyzeFile(absPath, absDir, newContent);
 		if (!fileNode) {
 			return {
-				content: [{ type: "text", text: "❌ Simulation failed: Could not parse the proposed code. Please check for syntax errors." }],
+				content: [{ type: "text", text: " Simulation failed: Could not parse the proposed code. Please check for syntax errors." }],
 				isError: true,
 			};
 		}
 
 		const sections: string[] = [];
-		sections.push("# 🧪 Pre-Flight Simulation Report");
+		sections.push("#  Pre-Flight Simulation Report");
 		sections.push("");
-		sections.push("✅ Proposed code is syntactically valid and successfully parsed.");
+		sections.push(" Proposed code is syntactically valid and successfully parsed.");
 		sections.push(`- **New Complexity:** ${fileNode.complexity}`);
 		sections.push(`- **Total Lines:** ${fileNode.lines}`);
 
 		if (fileNode.isGodFile) {
-			sections.push("⚠️ **Warning:** This change would make the file a 'God File' (too complex). Consider splitting the logic.");
+			sections.push("️ **Warning:** This change would make the file a 'God File' (too complex). Consider splitting the logic.");
 		}
 
 		// 2. Quick architecture check
@@ -286,7 +286,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 		});
 
 		const sections: string[] = [];
-		sections.push("# 🛠️ Claude Context Optimization");
+		sections.push("# ️ Claude Context Optimization");
 		sections.push(`Goal: "${goal}"`);
 		sections.push("");
 		sections.push("To stay within token limits and maintain focus, I recommend focusing ONLY on these files first:");
@@ -302,7 +302,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 		}
 
 		sections.push("");
-		sections.push("💡 Tip: Use `get_file_context` on these files to understand their internal structure before editing.");
+		sections.push(" Tip: Use `get_file_context` on these files to understand their internal structure before editing.");
 
 		return {
 			content: [{ type: "text", text: sections.join("\n") }],

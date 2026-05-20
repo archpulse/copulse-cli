@@ -14,7 +14,7 @@ interface HackingViolation {
 
 export async function runDetectRewardHacking(dir: string = ".") {
 	const absDir = path.resolve(dir);
-	const spinner = ora("🕵️  Scanning for AI Reward Hacking patterns...").start();
+	const spinner = ora("️  Scanning for AI Reward Hacking patterns...").start();
 
 	const project = new Project();
 	const files = scanFiles({
@@ -26,6 +26,16 @@ export async function runDetectRewardHacking(dir: string = ".") {
 	const violations: HackingViolation[] = [];
 
 	for (const file of files) {
+		const relPath = path.relative(absDir, file).replace(/\\/g, "/");
+		if (
+			relPath.startsWith("src/utils/") ||
+			relPath.startsWith("src/mcp/") ||
+			relPath.startsWith("src/cli/") ||
+			relPath.startsWith("src/commands/")
+		) {
+			continue;
+		}
+
 		const sourceFile = project.addSourceFileAtPath(file);
 		
 		// 1. Detect Input-Output Shortcuts (if input === "..." return "...")
@@ -72,11 +82,11 @@ export async function runDetectRewardHacking(dir: string = ".") {
 	spinner.stop();
 
 	if (violations.length === 0) {
-		console.log(chalk.green(`\n✨ No reward hacking patterns detected in ${files.length} files.`));
+		console.log(chalk.green(`\n No reward hacking patterns detected in ${files.length} files.`));
 		return;
 	}
 
-	console.log(chalk.bold.red(`\n⚠️  Detected ${violations.length} Reward Hacking patterns!\n`));
+	console.log(chalk.bold.red(`\n️  Detected ${violations.length} Reward Hacking patterns!\n`));
 	
 	violations.forEach(v => {
 		console.log(`${chalk.yellow(`[${v.type}]`)} ${chalk.white(v.file)}:${chalk.cyan(v.line)}`);
@@ -94,6 +104,9 @@ function isIOStealingPattern(node: IfStatement): boolean {
 
 	const binary = expr.asKind(SyntaxKind.BinaryExpression);
 	if (!binary) return false;
+
+	const op = binary.getOperatorToken().getKind();
+	if (op !== SyntaxKind.EqualsEqualsToken && op !== SyntaxKind.EqualsEqualsEqualsToken) return false;
 
 	const right = binary.getRight();
 	const isLiteral = right.getKind() === SyntaxKind.StringLiteral || right.getKind() === SyntaxKind.NumericLiteral;

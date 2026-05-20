@@ -102,7 +102,7 @@ function printPluginList(plugins: any[]): void {
 		return;
 	}
 
-	console.log(chalk.bold(`\n  📦 Loaded Plugins\n  ${"─".repeat(50)}`));
+	console.log(chalk.bold(`\n   Loaded Plugins\n  ${"─".repeat(50)}`));
 
 	for (const plugin of plugins) {
 		const statusIcon = plugin.enabled

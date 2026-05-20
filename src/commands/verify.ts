@@ -14,7 +14,7 @@ interface VerifyStep {
 
 export async function runVerify(dir: string = ".") {
 	const absDir = path.resolve(dir);
-	console.log(chalk.bold.cyan(`\n🔍 Starting Project Verification in ${absDir}`));
+	console.log(chalk.bold.cyan(`\n Starting Project Verification in ${absDir}`));
 	console.log(chalk.gray("─".repeat(50)));
 
 	const stack = detectStack(absDir);
@@ -73,10 +73,10 @@ export async function runVerify(dir: string = ".") {
 	console.log(chalk.gray("─".repeat(50)));
 
 	if (!failed) {
-		console.log(chalk.bold.green(`\n✨ Verification successful! Project is in GOD MODE. ${SYMBOLS.check}\n`));
+		console.log(chalk.bold.green(`\n Verification successful! Project is in GOD MODE. ${SYMBOLS.check}\n`));
 		process.exit(0);
 	} else {
-		console.log(chalk.bold.red(`\n❌ Verification failed\n`));
+		console.log(chalk.bold.red(`\n Verification failed\n`));
 		
 		for (const failure of failures) {
 			console.log(chalk.bold.white(`[${failure.step} Failures]`));

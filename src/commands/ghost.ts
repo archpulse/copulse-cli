@@ -22,16 +22,16 @@ export async function runGhost(file: string, opts: any = {}) {
 
 		spinner.succeed(chalk.blue("Ghost Impact Analysis Complete"));
 
-		console.log("\n" + chalk.bold.white(`👻 Blast Radius: ${chalk.cyan(targetFile)}`));
+		console.log("\n" + chalk.bold.white(` Blast Radius: ${chalk.cyan(targetFile)}`));
 		console.log(chalk.gray("─".repeat(50)));
 
 		// Find dependents (nodes that import this file) using edges
 		const dependents = result.edges.filter(e => e.to === node.id || e.to === targetFile);
 		
 		if (dependents.length === 0) {
-			console.log(chalk.green("  ✨ No direct dependents. This file is an 'Island' or an entry point."));
+			console.log(chalk.green("   No direct dependents. This file is an 'Island' or an entry point."));
 		} else {
-			console.log(chalk.yellow(`  ⚠️  Changes to this file directly impact ${dependents.length} modules:`));
+			console.log(chalk.yellow(`  ️  Changes to this file directly impact ${dependents.length} modules:`));
 			dependents.forEach(e => {
 				console.log(`    ${chalk.red("➔")} ${chalk.white(path.relative(absDir, e.from))}`);
 			});
@@ -53,7 +53,7 @@ export async function runGhost(file: string, opts: any = {}) {
 		console.log(`${chalk.white("Total Project Impact:")} ${recursiveImpact.size} / ${result.totalFiles} files (${((recursiveImpact.size / result.totalFiles) * 100).toFixed(1)}%)`);
 		
 		if (recursiveImpact.size > result.totalFiles * 0.3) {
-			console.log(chalk.bold.red("\n  ☢️  WARNING: HIGH BLAST RADIUS. This is a Core Architectural Node."));
+			console.log(chalk.bold.red("\n  ️  WARNING: HIGH BLAST RADIUS. This is a Core Architectural Node."));
 		}
 
 		console.log("");

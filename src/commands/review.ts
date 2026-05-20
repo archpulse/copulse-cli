@@ -8,7 +8,7 @@ import { runVerify } from "./verify";
 
 export async function runReview(dir: string = ".", options: { json?: boolean, github?: boolean } = {}) {
 	const absDir = path.resolve(dir);
-	const spinner = ora("🔍 Performing Comprehensive CI Review...").start();
+	const spinner = ora(" Performing Comprehensive CI Review...").start();
 
 	try {
 		// 1. Analyze
@@ -22,24 +22,24 @@ export async function runReview(dir: string = ".", options: { json?: boolean, gi
 		const criticalIssues = result.issues.filter(i => i.severity === "error");
 		const godFilesAdded = result.godFiles.filter(gf => changedFiles.includes(path.relative(absDir, gf.path)));
 
-		let report = `# 🩺 CodePulse Architectural Review\n\n`;
+		let report = `#  CodePulse Architectural Review\n\n`;
 		
 		if (criticalIssues.length > 0 || godFilesAdded.length > 0) {
-			report += `## ❌ Review Failed\n`;
+			report += `##  Review Failed\n`;
 			report += `Critical issues found that may degrade architectural health.\n\n`;
 		} else {
-			report += `## ✅ Review Passed\n`;
+			report += `##  Review Passed\n`;
 			report += `No critical architectural regressions detected.\n\n`;
 		}
 
-		report += `### 📊 Summary\n`;
+		report += `###  Summary\n`;
 		report += `- **Health Score**: ${calculateScore(result)}/100\n`;
 		report += `- **Critical Issues**: ${criticalIssues.length}\n`;
 		report += `- **New God Files**: ${godFilesAdded.length}\n`;
 		report += `- **Files Changed**: ${changedFiles.length}\n\n`;
 
 		if (changedFiles.length > 0) {
-			report += `### ⚡ Impact Analysis\n`;
+			report += `###  Impact Analysis\n`;
 			for (const file of changedFiles.slice(0, 5)) {
 				const node = result.graph.get(path.resolve(absDir, file));
 				const impact = node ? ((node.centrality / result.totalFiles) * 100).toFixed(1) : "0";

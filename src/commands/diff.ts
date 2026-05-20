@@ -424,7 +424,7 @@ export async function runDiff(branch: string, opts: any = {}) {
 			}
 		} catch {
 			console.error(
-				chalk.yellow("  ⚠ Could not fully restore branch state. Check `git stash list`."),
+				chalk.yellow("   Could not fully restore branch state. Check `git stash list`."),
 			);
 		}
 

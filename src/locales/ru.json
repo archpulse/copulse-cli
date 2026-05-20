@@ -63,7 +63,7 @@
 	"agent.back": "Назад",
 	"agent.press_enter": "Нажмите Enter, чтобы продолжить",
 	"watch.title": "CodePulse — Командный центр звездолёта",
-	"watch.cockpit_title": "Терминал кабины",
+	"watch.cocpit_title": "Cocpit-терминал",
 	"watch.health_title": "Здоровье кода (Целостность реактора)",
 	"watch.telemetry_title": "Телеметрия",
 	"watch.complexity_title": "Гиперпространственный тренд сложности",

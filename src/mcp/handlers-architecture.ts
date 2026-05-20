@@ -172,7 +172,7 @@ export const ARCHITECTURE_HANDLERS: Record<string, McpHandler> = {
 
 		if (dirCritical.length > 0) {
 			sections.push("");
-			sections.push(`## ⚡ Critical Nodes in this Directory`);
+			sections.push(`##  Critical Nodes in this Directory`);
 			for (const cf of dirCritical) {
 				sections.push(
 					`- **${path.basename(cf.id)}**: dependents ${cf.inDegree}, centrality ${cf.centrality}`,
@@ -215,7 +215,7 @@ export const ARCHITECTURE_HANDLERS: Record<string, McpHandler> = {
 		}
 
 		// 1. Identify Logic Clusters
-		sections.push(`## 🎯 Logic Decomposition`);
+		sections.push(`##  Logic Decomposition`);
 		const highComplexityFuncs = fileNode.functions.filter((f) => f.complexity > 5);
 		if (highComplexityFuncs.length > 0) {
 			sections.push("### 1. Extract Complex Logic");
@@ -317,7 +317,7 @@ export const ARCHITECTURE_HANDLERS: Record<string, McpHandler> = {
 
 		if (cycles.length === 0) {
 			return {
-				content: [{ type: "text", text: `No circular dependency cycles found involving ${relPath}. ✅` }],
+				content: [{ type: "text", text: `No circular dependency cycles found involving ${relPath}. ` }],
 			};
 		}
 
@@ -409,11 +409,11 @@ export const ARCHITECTURE_HANDLERS: Record<string, McpHandler> = {
 		sections.push("");
 
 		if (Number.parseFloat(riskScore) > 50) {
-			sections.push("⚠️ **HIGH RISK**: This file is highly complex and changing frequently. It is a major candidate for technical debt and bugs.");
+			sections.push("️ **HIGH RISK**: This file is highly complex and changing frequently. It is a major candidate for technical debt and bugs.");
 		} else if (Number.parseFloat(riskScore) > 20) {
-			sections.push("ℹ️ **MODERATE RISK**: Keep an eye on this file; its complexity is starting to clash with its change rate.");
+			sections.push("️ **MODERATE RISK**: Keep an eye on this file; its complexity is starting to clash with its change rate.");
 		} else {
-			sections.push("✅ **STABLE**: Low complexity relative to its evolution.");
+			sections.push(" **STABLE**: Low complexity relative to its evolution.");
 		}
 
 		return {

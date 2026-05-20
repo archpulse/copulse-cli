@@ -40,7 +40,7 @@ async function measure(name, command, args, pollInterval = 20) {
 }
 
 async function runBenchmark(name, command, args, iterations = 3) {
-    console.log(`\n🧪 Benchmarking ${name} (${iterations} iterations)...`);
+    console.log(`\n Benchmarking ${name} (${iterations} iterations)...`);
     const runs = [];
     
     for (let i = 0; i < iterations; i++) {
@@ -63,14 +63,14 @@ async function runBenchmark(name, command, args, iterations = 3) {
 }
 
 async function run() {
-    console.log('🚀 Starting Explicit Engine Benchmark...');
+    console.log(' Starting Explicit Engine Benchmark...');
     const iterations = 3;
     const testProject = 'benchmark/test-project';
     
     // 1. Measure CodePulse Baseline (No-op)
     const baseline = await measure('CodePulse Baseline', 'node', ['dist/index.js', '--version'], 50);
     const baselineRss = baseline.memory;
-    console.log(`\nℹ️  CodePulse Baseline (Node.js + CLI Bootstrap): ${baselineRss.toFixed(2)} MB`);
+    console.log(`\n️  CodePulse Baseline (Node.js + CLI Bootstrap): ${baselineRss.toFixed(2)} MB`);
 
     const finalResults = [];
     
@@ -101,7 +101,7 @@ async function run() {
     );
     if (cpEslint) finalResults.push(cpEslint);
 
-    console.log('\n📊 Final Benchmark Analysis');
+    console.log('\n Final Benchmark Analysis');
     console.log('-----------------------------------------------------------------------------');
     console.log(`| ${'Tool/Engine'.padEnd(20)} | ${'Time (s)'.padEnd(10)} | ${'Peak RSS (MB)'.padEnd(14)} |`);
     console.log('|----------------------|------------|----------------|');

@@ -341,10 +341,10 @@ async function generateScanOutputs(result: any, absDir: string, opts: any) {
 		try {
 			const alertLogs = await sendWebhookAlerts(absDir, result, score, result.config);
 			for (const log of alertLogs) {
-				console.log(chalk.gray(`  🔔 Alert system: ${log}`));
+				console.log(chalk.gray(`   Alert system: ${log}`));
 			}
 		} catch (err) {
-			console.log(chalk.red(`  🔔 Alert system error: ${err instanceof Error ? err.message : String(err)}`));
+			console.log(chalk.red(`   Alert system error: ${err instanceof Error ? err.message : String(err)}`));
 		}
 	}
 

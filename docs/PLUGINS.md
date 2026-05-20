@@ -1,8 +1,8 @@
-# 🔌 CodePulse Plugin System
+#  CodePulse Plugin System
 
 Extend CodePulse analysis with your own custom rules. Plugins have full access to the project's AST metadata, dependency graph, and configuration.
 
-## 📂 Plugin Locations
+##  Plugin Locations
 
 CodePulse loads plugins from both global and project-local directories:
 
@@ -15,7 +15,7 @@ Based on your operating system:
 - **macOS**: `~/Library/Application Support/codepulse/plugins`
 - **Windows**: `%APPDATA%\codepulse\plugins`
 
-## 🚀 Quick Start
+##  Quick Start
 
 1. Create a `~/.config/codepulse/plugins` directory root.
 2. Create a TypeScript file (e.g., `~/.config/codepulse/plugins/my-rule.ts`):
@@ -42,7 +42,7 @@ Based on your operating system:
 3. Compile to JavaScript: `tsc ~/.config/codepulse/plugins/my-rule.ts --module commonjs`
 4. Run: `codepulse scan .`
 
-## 🛠 The `Rule` Interface
+##  The `Rule` Interface
 
 Every plugin must implement the `Rule` interface:
 
@@ -56,7 +56,7 @@ Every plugin must implement the `Rule` interface:
 | `enabled` | `boolean` | Whether it runs by default (default: `true`). |
 | `run()` | `function` | **Required.** The execution logic. Returns an array of `Issue` objects. |
 
-## 📊 Analysis Context
+##  Analysis Context
 
 The `run(context)` method receives a rich `AnalysisContext` object:
 
@@ -79,11 +79,11 @@ The project's dependency graph.
 ### `context.config: ProjectConfig`
 Access to `.codepulse.json` settings, allowing your plugin to be configurable.
 
-## ⚡ Fast Linter Integration
+##  Fast Linter Integration
 
 CodePulse also includes a `FastLinterRule` that can bridge external tools. If your "plugin" is actually a wrapper around another CLI tool (like a custom linter), you can use `execSync` within the `run()` method to aggregate results.
 
-## 📖 Best Practices
+##  Best Practices
 
 - **Performance**: Plugins run synchronously during analysis. Avoid heavy synchronous I/O.
 - **Filtering**: Use `file.relativePath` or extensions to filter which files your rule applies to.

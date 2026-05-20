@@ -63,7 +63,7 @@
 	"agent.back": "Назад",
 	"agent.press_enter": "Натисніть Enter, щоб продовжити",
 	"watch.title": "CodePulse — Командний центр зорельота",
-	"watch.cockpit_title": "Термінал кабіни",
+	"watch.cocpit_title": "Cocpit-термінал",
 	"watch.health_title": "Здоров'я коду (Цілісність реактора)",
 	"watch.telemetry_title": "Телеметрія",
 	"watch.complexity_title": "Гіперпросторовий тренд складності",

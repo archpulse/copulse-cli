@@ -12,7 +12,7 @@ BLUE='\033[0;34m'
 BOLD='\033[1m'
 NC='\033[0m'
 
-echo -e "${BOLD}🚀 Starting CodePulse Benchmark${NC}"
+echo -e "${BOLD} Starting CodePulse Benchmark${NC}"
 echo "Project Size: $(find $TARGET_DIR -name "*.ts" | xargs wc -l | tail -n 1 | awk '{print $1}') lines of code"
 echo "-----------------------------------------------"
 

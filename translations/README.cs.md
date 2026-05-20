@@ -65,11 +65,23 @@ CodePulse je jediný nástroj, který hladce sjednocuje statickou analýzu AST, 
 
 | Příkaz | Popis |
 |---------|-------------|
-| `codepulse scan [dir]` | Kompletní analýza + HTML zpráva + SARIF export |
+| `codepulse scan [dir]` | Kompletní analýza + HTML zpráva + odznak |
+| `codepulse scan [dir] -d` | Pouze programové problémy |
+| `codepulse scan [dir] -ld` | Pouze ladicí detaily linteru |
+| `codepulse scan [dir] -diw` | Ignorovat varování |
+| `codepulse scan [dir] -ldiw` | Ladicí detaily linteru + ignorovat varování |
 | `codepulse watch [dir]` | Interaktivní živý TUI dashboard |
+| `codepulse install-deps` | Instalace externích linterů pro projekt |
+| `codepulse mcp` | Spustit server Model Context Protocol (MCP) pro AI agenty |
+| `codepulse setup-mcp` | Nakonfigurovat MCP server a soubory pravidel pro agenty |
 | `codepulse plugins list` | Seznam všech dostupných pluginů s metadaty |
 | `codepulse license <type>` | Vytvořit soubor LICENSE (mit, apache, bsd, gpl atd.) |
 | `codepulse stats [dir]` | Rychlé statistiky projektu v konzoli |
+| `codepulse verify [dir]` | **[GOD TIER]** Hluboké ověření projektu (sestavení, typy, testy) |
+| `codepulse detect-reward-hacking` | Detekce vzorců obcházení testů AI agenty |
+| `codepulse audit [dir]` | **[NEW]** Hluboký architektonický audit + AUDIT.md |
+| `codepulse synth [dir]` | **[NEW]** Generování plánu zátěžového testování |
+| `codepulse ghost <file>` | **[NEW]** Předpověď architektonického dopadu souboru |
 | `codepulse explain [topic]` | Podrobné vysvětlení konkrétních problémů |
 
 ---

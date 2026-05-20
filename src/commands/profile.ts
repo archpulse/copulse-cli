@@ -1,7 +1,7 @@
 import * as path from "node:path";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 import { computeProfileCorrelation } from "../analyzer/profiler/debt-score";
 import { parseCProfile } from "../analyzer/profiler/parser-cprofile";
 import { parseV8Profile } from "../analyzer/profiler/parser-v8";
@@ -38,7 +38,7 @@ export async function runProfileCommand(
 		spinner.text = `Parsed ${entries.length} profile entries. Analyzing project...`;
 
 		// Step 2: Analyze project AST
-		const analysis = await analyze(projectDir, { silent: true });
+		const analysis = await runWithAnalysis(projectDir, { silent: true });
 		spinner.text = "Correlating profile with AST...";
 
 		// Step 3: Correlate

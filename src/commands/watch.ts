@@ -6,7 +6,7 @@ import blessed from "blessed";
 // @ts-ignore
 import contrib from "blessed-contrib";
 import { analyze } from "../analyzer";
-import { calculateHealthScore } from "../reporter/stats";
+import { computeHealthScore } from "../reporter/health";
 import { sendWebhookAlerts } from "../utils/webhooks";
 import type { AnalysisCache, AnalysisResult } from "../types/analysis";
 import { getLocale, t } from "../utils/i18n";
@@ -112,6 +112,209 @@ function formatTime(): string {
 	return new Date().toLocaleTimeString(getBcp47Locale(), TIME_FORMAT_OPTIONS);
 }
 
+// ── Dashboard panel references ────────────────────────────────────────
+
+interface DashboardPanels {
+	reactorGauge: any;
+	spaceshipPanel: any;
+	telemetryPanel: any;
+	complexityChart: any;
+	hotspotsTable: any;
+	hazardTable: any;
+	warpLog: any;
+	clockBar: any;
+	screen: any;
+}
+
+// ── Panel update functions ────────────────────────────────────────────
+
+function updateTelemetry(panels: DashboardPanels, result: AnalysisResult, score: number): void {
+	const errorsCount = result.issues.filter((i) => i.severity === "error").length;
+	const warningsCount = result.issues.filter((i) => i.severity === "warning").length;
+
+	panels.telemetryPanel.setContent(`
+  {bold}Score:{/bold}   {green-fg}${score}/100{/green-fg}      {bold}Errors:{/bold}   {red-fg}${errorsCount}{/red-fg}
+  {bold}Files:{/bold}   {cyan-fg}${result.totalFiles}{/cyan-fg}      {bold}Warnings:{/bold} {yellow-fg}${warningsCount}{/yellow-fg}
+  {bold}Lines:{/bold}   {cyan-fg}${result.totalLines}{/cyan-fg}    {bold}AvgComp:{/bold}  {yellow-fg}${result.avgComplexity.toFixed(2)}{/yellow-fg}
+		`);
+}
+
+function updateComplexityChart(
+	panels: DashboardPanels,
+	result: AnalysisResult,
+	history: number[],
+	labels: string[],
+): void {
+	const timestampStr = formatTime();
+	history.push(Number(result.avgComplexity.toFixed(2)));
+	labels.push(timestampStr);
+
+	if (history.length > MAX_COMPLEXITY_HISTORY) {
+		history.shift();
+		labels.shift();
+	}
+
+	panels.complexityChart.setData([
+		{
+			title: "Avg Complexity",
+			x: labels,
+			y: history,
+			style: { line: "yellow" },
+		},
+	]);
+}
+
+function updateHotspots(panels: DashboardPanels, result: AnalysisResult): void {
+	const hotspotsData = result.hotspots.slice(0, MAX_VISIBLE_HOTSPOTS).map((h) => [
+		h.file.length > HOTSPOT_FILE_MAX_LEN ? `...${h.file.slice(-HOTSPOT_FILE_TAIL_LEN)}` : h.file,
+		`${h.score} pts`,
+	]);
+	panels.hotspotsTable.setData({
+		headers: [t("watch.header_file"), t("watch.header_score")],
+		data: hotspotsData,
+	});
+}
+
+function updateHazardLog(panels: DashboardPanels, result: AnalysisResult): void {
+	const hazardData = result.issues.slice(0, MAX_VISIBLE_ISSUES).map((i) => {
+		const severity = i.severity.toUpperCase();
+		const severityColored = severity === "ERROR"
+			? `{red-fg}${severity}{/red-fg}`
+			: severity === "WARNING"
+				? `{yellow-fg}${severity}{/yellow-fg}`
+				: `{blue-fg}${severity}{/blue-fg}`;
+
+		const loc = i.file === "unknown" ? "global" : path.basename(i.file);
+		const lineSuffix = i.line && i.file !== "unknown" ? `:${i.line}` : "";
+		const msgCleaned = i.message.replace(/[\r\n]+/g, " ");
+
+		return [severityColored, `${loc}${lineSuffix}`, msgCleaned];
+	});
+	panels.hazardTable.setData({
+		headers: [t("watch.header_severity"), t("watch.header_location"), t("watch.header_description")],
+		data: hazardData,
+	});
+}
+
+async function logGitCommits(panels: DashboardPanels, absDir: string): Promise<void> {
+	try {
+		const gitCommits = execSync(`git log -n ${MAX_GIT_COMMITS} --format="%h %an: %s"`, {
+			cwd: absDir,
+			encoding: "utf-8",
+		})
+			.split("\n")
+			.filter(Boolean);
+
+		panels.warpLog.log(`--- ${t("watch.git_header")} ---`);
+		for (const commit of gitCommits) {
+			panels.warpLog.log(`  🛸 ${commit}`);
+		}
+	} catch {
+		panels.warpLog.log(`  🛸 ${t("watch.git_unavailable")}`);
+	}
+}
+
+async function triggerWebhookAlerts(
+	panels: DashboardPanels,
+	absDir: string,
+	result: AnalysisResult,
+	score: number,
+): Promise<void> {
+	if (!result.config?.alerts) return;
+
+	panels.warpLog.log(`🔔 ${t("watch.webhook_check")}`);
+	const alertLogs = await sendWebhookAlerts(absDir, result, score, result.config);
+	for (const log of alertLogs) {
+		panels.warpLog.log(`  🔔 ${log}`);
+	}
+}
+
+// ── Dashboard creation ────────────────────────────────────────────────
+
+function createDashboard(screen: any): DashboardPanels {
+	const grid = new contrib.grid({ rows: GRID_ROWS, cols: GRID_COLS, screen: screen });
+
+	const reactorGauge = grid.set(HEALTH_ROW_START, 0, HEALTH_ROW_HEIGHT, GRID_COLS, contrib.gauge, {
+		label: `🔋 ${t("watch.health_title")}`,
+		stroke: "green",
+		fill: "white",
+	});
+
+	const spaceshipPanel = grid.set(TOP_ROW_START, 0, TOP_ROW_HEIGHT, THIRD_COLS, blessed.box, {
+		label: `🚀 ${t("watch.cockpit_title")}`,
+		content: SPACESHIP_ART,
+		tags: true,
+		style: {
+			border: { fg: "cyan" },
+			fg: "cyan",
+		},
+	});
+
+	const telemetryPanel = grid.set(TOP_ROW_START, THIRD_COLS, TOP_ROW_HEIGHT, THIRD_COLS * 2, blessed.box, {
+		label: `🛰️ ${t("watch.telemetry_title")}`,
+		content: `\n  ${t("watch.loading")}`,
+		tags: true,
+		style: {
+			border: { fg: "cyan" },
+		},
+	});
+
+	const complexityChart = grid.set(MID_ROW_START, 0, MID_ROW_HEIGHT, HALF_COLS, contrib.line, {
+		style: { line: "yellow", text: "green", baseline: "black" },
+		xLabelPadding: 3,
+		xPadding: 5,
+		showLegend: false,
+		label: `📈 ${t("watch.complexity_title")}`,
+	});
+
+	const hotspotsTable = grid.set(MID_ROW_START, HALF_COLS, MID_ROW_HEIGHT, HALF_COLS, contrib.table, {
+		keys: false,
+		fg: "white",
+		interactive: false,
+		label: `🔥 ${t("watch.hotspots_title")}`,
+		width: "100%",
+		height: "100%",
+		border: { type: "line", fg: "cyan" },
+		columnSpacing: HOTSPOT_COL_SPACING,
+		columnWidth: HOTSPOT_COL_WIDTHS,
+	});
+
+	const hazardTable = grid.set(BOTTOM_ROW_START, 0, BOTTOM_ROW_HEIGHT, HALF_COLS, contrib.table, {
+		keys: true,
+		fg: "white",
+		selectedFg: "black",
+		selectedBg: "cyan",
+		interactive: true,
+		label: `⚠️ ${t("watch.hazard_title")}`,
+		width: "100%",
+		height: "100%",
+		border: { type: "line", fg: "red" },
+		columnSpacing: HAZARD_COL_SPACING,
+		columnWidth: HAZARD_COL_WIDTHS,
+	});
+
+	const warpLog = grid.set(BOTTOM_ROW_START, HALF_COLS, BOTTOM_ROW_HEIGHT, HALF_COLS, contrib.log, {
+		label: `📋 ${t("watch.warp_title")}`,
+		border: { fg: "green" },
+	});
+
+	const clockBar = grid.set(CLOCK_ROW_START, 0, CLOCK_ROW_HEIGHT, GRID_COLS, blessed.box, {
+		tags: true,
+		align: "center",
+		valign: "middle",
+		style: {
+			border: { fg: "magenta" },
+			fg: "white",
+			bold: true,
+		},
+		label: `🕐 ${t("watch.clock_title")}`,
+	});
+
+	return { reactorGauge, spaceshipPanel, telemetryPanel, complexityChart, hotspotsTable, hazardTable, warpLog, clockBar, screen };
+}
+
+// ── Main entry ────────────────────────────────────────────────────────
+
 export async function runWatch(dir: string, opts: any = {}) {
 	const absDir = path.resolve(dir);
 
@@ -135,94 +338,8 @@ export async function runWatch(dir: string, opts: any = {}) {
 		},
 	});
 
-	// 2. Initialize Grid
-	const grid = new contrib.grid({ rows: GRID_ROWS, cols: GRID_COLS, screen: screen });
-
-	// ── Panels ────────────────────────────────────────────────────────
-
-	// A. Reactor Core Gauge — Health Score at the very top (full width, most prominent)
-	const reactorGauge = grid.set(HEALTH_ROW_START, 0, HEALTH_ROW_HEIGHT, GRID_COLS, contrib.gauge, {
-		label: `🔋 ${t("watch.health_title")}`,
-		stroke: "green",
-		fill: "white",
-	});
-
-	// B. Cockpit panel with spaceship
-	const spaceshipPanel = grid.set(TOP_ROW_START, 0, TOP_ROW_HEIGHT, THIRD_COLS, blessed.box, {
-		label: `🚀 ${t("watch.cockpit_title")}`,
-		content: SPACESHIP_ART,
-		tags: true,
-		style: {
-			border: { fg: "cyan" },
-			fg: "cyan",
-		},
-	});
-
-	// C. Telemetry stats
-	const telemetryPanel = grid.set(TOP_ROW_START, THIRD_COLS, TOP_ROW_HEIGHT, THIRD_COLS * 2, blessed.box, {
-		label: `🛰️ ${t("watch.telemetry_title")}`,
-		content: `\n  ${t("watch.loading")}`,
-		tags: true,
-		style: {
-			border: { fg: "cyan" },
-		},
-	});
-
-	// D. Complexity trend chart
-	const complexityChart = grid.set(MID_ROW_START, 0, MID_ROW_HEIGHT, HALF_COLS, contrib.line, {
-		style: { line: "yellow", text: "green", baseline: "black" },
-		xLabelPadding: 3,
-		xPadding: 5,
-		showLegend: false,
-		label: `📈 ${t("watch.complexity_title")}`,
-	});
-
-	// E. Hot Engines (complexity hotspots)
-	const hotspotsTable = grid.set(MID_ROW_START, HALF_COLS, MID_ROW_HEIGHT, HALF_COLS, contrib.table, {
-		keys: false,
-		fg: "white",
-		interactive: false,
-		label: `🔥 ${t("watch.hotspots_title")}`,
-		width: "100%",
-		height: "100%",
-		border: { type: "line", fg: "cyan" },
-		columnSpacing: HOTSPOT_COL_SPACING,
-		columnWidth: HOTSPOT_COL_WIDTHS,
-	});
-
-	// F. Hazard Log
-	const hazardTable = grid.set(BOTTOM_ROW_START, 0, BOTTOM_ROW_HEIGHT, HALF_COLS, contrib.table, {
-		keys: true,
-		fg: "white",
-		selectedFg: "black",
-		selectedBg: "cyan",
-		interactive: true,
-		label: `⚠️ ${t("watch.hazard_title")}`,
-		width: "100%",
-		height: "100%",
-		border: { type: "line", fg: "red" },
-		columnSpacing: HAZARD_COL_SPACING,
-		columnWidth: HAZARD_COL_WIDTHS,
-	});
-
-	// G. Warp log and alerts
-	const warpLog = grid.set(BOTTOM_ROW_START, HALF_COLS, BOTTOM_ROW_HEIGHT, HALF_COLS, contrib.log, {
-		label: `📋 ${t("watch.warp_title")}`,
-		border: { fg: "green" },
-	});
-
-	// H. Dynamic Clock Bar — bottom center
-	const clockBar = grid.set(CLOCK_ROW_START, 0, CLOCK_ROW_HEIGHT, GRID_COLS, blessed.box, {
-		tags: true,
-		align: "center",
-		valign: "middle",
-		style: {
-			border: { fg: "magenta" },
-			fg: "white",
-			bold: true,
-		},
-		label: `🕐 ${t("watch.clock_title")}`,
-	});
+	// 2. Create Dashboard
+	const panels = createDashboard(screen);
 
 	// ── Charts data state ─────────────────────────────────────────────
 	const complexityHistory: number[] = [];
@@ -235,29 +352,26 @@ export async function runWatch(dir: string, opts: any = {}) {
 		const timeStr = formatTime();
 		const bcp47 = getBcp47Locale();
 
-		// Update terminal screen title dynamically
 		screen.title = `🚀 CodePulse | ${timeStr}`;
 
-		// Update cockpit panel (no time here — time is in the clock bar)
-		if (spaceshipPanel) {
+		if (panels.spaceshipPanel) {
 			const scanningText = t("watch.scanning_active");
 			const blinkIndicator = blinkState
 				? `{green-fg}● ${scanningText}{/green-fg}`
 				: `{black-fg}○{/black-fg} {cyan-fg}${scanningText}{/cyan-fg}`;
 
-			spaceshipPanel.setContent(
+			panels.spaceshipPanel.setContent(
 				`${SPACESHIP_ART}\n  ${blinkIndicator}\n  {gray-fg}${t("watch.exit_hint")}{/gray-fg}`,
 			);
 		}
 
-		// Update dynamic clock bar at the bottom
 		const dateStr = new Date().toLocaleDateString(bcp47, {
 			weekday: "short",
 			year: "numeric",
 			month: "short",
 			day: "numeric",
 		});
-		clockBar.setContent(
+		panels.clockBar.setContent(
 			`{bold}{magenta-fg}⏱  ${timeStr}{/magenta-fg}{/bold}  {gray-fg}│{/gray-fg}  {cyan-fg}${dateStr}{/cyan-fg}`,
 		);
 
@@ -281,9 +395,9 @@ export async function runWatch(dir: string, opts: any = {}) {
 		isAnalyzing = true;
 
 		if (triggeredByFile) {
-			warpLog.log(`🔄 ${t("watch.file_changed", { file: path.basename(triggeredByFile) })}`);
+			panels.warpLog.log(`🔄 ${t("watch.file_changed", { file: path.basename(triggeredByFile) })}`);
 		} else {
-			warpLog.log(`🚀 ${t("watch.booting")}`);
+			panels.warpLog.log(`🚀 ${t("watch.booting")}`);
 		}
 
 		try {
@@ -294,113 +408,22 @@ export async function runWatch(dir: string, opts: any = {}) {
 			});
 			lastResult = result;
 
-			// A. Calculate Health Score
-			const healthStats = {
-				vulnerabilities: result.issues.filter((i) => i.type === "vulnerability").length,
-				deadExports: result.deadExports.length,
-				godFiles: result.godFiles.length,
-				criticalFiles: result.criticalFiles.length,
-				circularDependencies: result.circularDependencies.length,
-				hotspots: result.hotspots,
-				avgComplexity: result.avgComplexity,
-			};
-			const score = calculateHealthScore(healthStats, result);
+			const score = computeHealthScore(result);
 
-			// B. Update Reactor core integrity
-			reactorGauge.setData(score);
+			panels.reactorGauge.setData(score);
+			updateTelemetry(panels, result, score);
+			updateComplexityChart(panels, result, complexityHistory, complexityLabels);
+			updateHotspots(panels, result);
+			updateHazardLog(panels, result);
+			await logGitCommits(panels, absDir);
 
-			// C. Update Telemetry stats
-			const errorsCount = result.issues.filter((i) => i.severity === "error").length;
-			const warningsCount = result.issues.filter((i) => i.severity === "warning").length;
-			const linterCount = result.issues.filter((i) => i.type === "linter").length;
+			panels.warpLog.log(`✨ ${t("watch.diagnostics_complete", { score: String(score) })}`);
 
-			telemetryPanel.setContent(`
-  {bold}Score:{/bold}   {green-fg}${score}/100{/green-fg}      {bold}Errors:{/bold}   {red-fg}${errorsCount}{/red-fg}
-  {bold}Files:{/bold}   {cyan-fg}${result.totalFiles}{/cyan-fg}      {bold}Warnings:{/bold} {yellow-fg}${warningsCount}{/yellow-fg}
-  {bold}Lines:{/bold}   {cyan-fg}${result.totalLines}{/cyan-fg}    {bold}AvgComp:{/bold}  {yellow-fg}${result.avgComplexity.toFixed(2)}{/yellow-fg}
-			`);
-
-			// D. Update complexity trend
-			const timestampStr = formatTime();
-			complexityHistory.push(Number(result.avgComplexity.toFixed(2)));
-			complexityLabels.push(timestampStr);
-
-			if (complexityHistory.length > MAX_COMPLEXITY_HISTORY) {
-				complexityHistory.shift();
-				complexityLabels.shift();
-			}
-
-			complexityChart.setData([
-				{
-					title: "Avg Complexity",
-					x: complexityLabels,
-					y: complexityHistory,
-					style: { line: "yellow" },
-				},
-			]);
-
-			// E. Update Engine hotspots
-			const hotspotsData = result.hotspots.slice(0, MAX_VISIBLE_HOTSPOTS).map((h) => [
-				h.file.length > HOTSPOT_FILE_MAX_LEN ? `...${h.file.slice(-HOTSPOT_FILE_TAIL_LEN)}` : h.file,
-				`${h.score} pts`,
-			]);
-			hotspotsTable.setData({
-				headers: [t("watch.header_file"), t("watch.header_score")],
-				data: hotspotsData,
-			});
-
-			// F. Update Hazard log
-			const hazardData = result.issues.slice(0, MAX_VISIBLE_ISSUES).map((i) => {
-				const severity = i.severity.toUpperCase();
-				const severityColored =
-					severity === "ERROR"
-						? `{red-fg}${severity}{/red-fg}`
-						: severity === "WARNING"
-							? `{yellow-fg}${severity}{/yellow-fg}`
-							: `{blue-fg}${severity}{/blue-fg}`;
-
-				const loc = i.file === "unknown" ? "global" : path.basename(i.file);
-				const lineSuffix = i.line && i.file !== "unknown" ? `:${i.line}` : "";
-				const msgCleaned = i.message.replace(/[\r\n]+/g, " ");
-
-				return [severityColored, `${loc}${lineSuffix}`, msgCleaned];
-			});
-			hazardTable.setData({
-				headers: [t("watch.header_severity"), t("watch.header_location"), t("watch.header_description")],
-				data: hazardData,
-			});
-
-			// G. Update Warp log with Git Commits
-			try {
-				const gitCommits = execSync(`git log -n ${MAX_GIT_COMMITS} --format="%h %an: %s"`, {
-					cwd: absDir,
-					encoding: "utf-8",
-				})
-					.split("\n")
-					.filter(Boolean);
-
-				warpLog.log(`--- ${t("watch.git_header")} ---`);
-				for (const commit of gitCommits) {
-					warpLog.log(`  🛸 ${commit}`);
-				}
-			} catch {
-				warpLog.log(`  🛸 ${t("watch.git_unavailable")}`);
-			}
-
-			warpLog.log(`✨ ${t("watch.diagnostics_complete", { score: String(score) })}`);
-
-			// H. Trigger webhook drift-alerts
-			if (result.config && result.config.alerts) {
-				warpLog.log(`🔔 ${t("watch.webhook_check")}`);
-				const alertLogs = await sendWebhookAlerts(absDir, result, score, result.config);
-				for (const log of alertLogs) {
-					warpLog.log(`  🔔 ${log}`);
-				}
-			}
+			await triggerWebhookAlerts(panels, absDir, result, score);
 
 			screen.render();
 		} catch (err) {
-			warpLog.log(`💥 ${t("watch.error", { error: err instanceof Error ? err.message : String(err) })}`);
+			panels.warpLog.log(`💥 ${t("watch.error", { error: err instanceof Error ? err.message : String(err) })}`);
 		} finally {
 			isAnalyzing = false;
 		}

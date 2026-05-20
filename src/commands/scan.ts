@@ -5,7 +5,7 @@ import ora from "ora";
 import { analyze } from "../analyzer";
 import { generateReport } from "../reporter/html";
 import { generateSarif } from "../reporter/sarif";
-import { calculateHealthScore } from "../reporter/stats";
+import { computeHealthScore, buildHealthStats } from "../reporter/health";
 import { runInstallDepsForProject } from "./install-deps";
 
 import type { Issue, IssueSeverity } from "../types/analysis";
@@ -332,18 +332,7 @@ async function handleJsonOutput(absDir: string, opts: any) {
 
 async function generateScanOutputs(result: any, absDir: string, opts: any) {
 	const reportPath = generateReport(result, absDir);
-	const healthStats = {
-		vulnerabilities: result.issues.filter(
-			(i: any) => i.type === "vulnerability",
-		).length,
-		deadExports: result.deadExports.length,
-		godFiles: result.godFiles.length,
-		criticalFiles: result.criticalFiles.length,
-		circularDependencies: result.circularDependencies.length,
-		hotspots: result.hotspots,
-		avgComplexity: result.avgComplexity,
-	};
-	const score = calculateHealthScore(healthStats, result);
+	const score = computeHealthScore(result);
 	const badgeSvg = generateBadge(result, score);
 	const badgePath = saveBadge(badgeSvg, absDir);
 

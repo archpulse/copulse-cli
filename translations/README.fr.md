@@ -65,11 +65,23 @@ CodePulse est le seul outil qui unifie l'analyse statique AST, l'analyse Git du 
 
 | Commande | Description |
 |---------|-------------|
-| `codepulse scan [dir]` | Analyse complète + rapport HTML + export SARIF |
+| `codepulse scan [dir]` | Analyse complète + rapport HTML + badge |
+| `codepulse scan [dir] -d` | Uniquement les problèmes de programme |
+| `codepulse scan [dir] -ld` | Uniquement les détails de débogage du linter |
+| `codepulse scan [dir] -diw` | Ignorer les avertissements |
+| `codepulse scan [dir] -ldiw` | Détails de débogage du linter + ignorer les avertissements |
 | `codepulse watch [dir]` | Tableau de bord TUI interactif en direct |
+| `codepulse install-deps` | Installer les linters externes spécifiques au projet |
+| `codepulse mcp` | Démarrer le serveur Model Context Protocol (MCP) pour les agents IA |
+| `codepulse setup-mcp` | Générer la configuration MCP et les fichiers de règles pour les agents |
 | `codepulse plugins list` | Liste de tous les plugins disponibles avec métadonnées |
 | `codepulse license <type>` | Générer un fichier LICENSE (mit, apache, bsd, gpl, etc.) |
 | `codepulse stats [dir]` | Statistiques rapides du projet en console |
+| `codepulse verify [dir]` | **[GOD TIER]** Vérification approfondie du projet (Build, Types, Tests) |
+| `codepulse detect-reward-hacking` | Détecter les modèles de triche de l'IA et les hacks de benchmark |
+| `codepulse audit [dir]` | **[NEW]** Audit architectural approfondi + AUDIT.md |
+| `codepulse synth [dir]` | **[NEW]** Générer un plan de test de stress synthétique |
+| `codepulse ghost <file>` | **[NEW]** Prédire le rayon d'impact architectural d'un fichier |
 | `codepulse explain [topic]` | Explication détaillée des problèmes spécifiques |
 
 ---

@@ -1,7 +1,7 @@
 import * as path from "node:path";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 
 export async function runGhost(file: string, opts: any = {}) {
 	const absDir = path.resolve(opts.dir || ".");
@@ -10,7 +10,7 @@ export async function runGhost(file: string, opts: any = {}) {
 	const spinner = ora(chalk.blue(`Calculating Ghost Impact for ${chalk.bold(targetFile)}...`)).start();
 
 	try {
-		const result = await analyze(absDir, { silent: true });
+		const result = await runWithAnalysis(absDir, { silent: true });
 		const graph = result.graph;
 		
 		const absPath = path.resolve(absDir, targetFile);

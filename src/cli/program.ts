@@ -1,34 +1,18 @@
 import * as path from "node:path";
 import chalk from "chalk";
 import { Command } from "commander";
-import ora from "ora";
-import { analyze } from "../analyzer";
 import {
-	generateBadge,
-	printDeadCode,
-	printStats,
 	runAgentCommand,
-	runAudit,
-	runCoupling,
-	runExplain,
-	runGhost,
 	runInstallDeps,
 	runLicense,
 	runMcpServer,
-	runProfileCommand,
-	runPrRisk,
 	runScan,
-	runSynth,
-	runTimeMachineCommand,
-	runWatch,
-	saveBadge,
 } from "../commands";
 import { setupMcpConfigs } from "../mcp-setup";
-import { generateReport } from "../reporter/html";
-import { calculateHealthScore, calculateConfidenceScore } from "../reporter/stats";
 import { t } from "../utils/i18n";
-import { listPlugins } from "../utils/plugins";
 import { SYMBOLS } from "../utils/terminal";
+import { registerAnalysisCommands, registerReportCommands } from "./commands/analysis-commands";
+import { registerAdvancedCommands, registerPluginCommands } from "./commands/advanced-commands";
 
 export function createProgram(pkg: any): Command {
 	const program = new Command();
@@ -38,6 +22,7 @@ export function createProgram(pkg: any): Command {
 	registerAgentCommands(program);
 	registerUtilityCommands(program);
 	registerMcpCommands(program);
+	registerScanCommand(program);
 	registerAnalysisCommands(program);
 	registerReportCommands(program);
 	registerAdvancedCommands(program);
@@ -152,53 +137,61 @@ function registerMcpCommands(program: Command) {
 			let mcpCount = 0;
 			if (!opts.rulesOnly) {
 				mcpCount = setupMcpConfigs();
-				if (mcpCount > 0) {
-					console.log(
-						chalk.green(
-							`\n  ${SYMBOLS.check} Configured CodePulse as MCP server for ${mcpCount} AI agent(s) (including Google Antigravity)`,
-						),
-					);
-				} else {
-					console.log(
-						chalk.yellow(
-							"\n  ! No supported AI agent configurations found on this system.",
-						),
-					);
-				}
+				printMcpStatus(mcpCount);
 			}
 
 			const { generateAllAgentRules } = require("../rules/agents/registry");
 			const targetDir = opts.dir ? path.resolve(opts.dir) : process.cwd();
 			const allRules = generateAllAgentRules(targetDir, { forceCreate: !!opts.rulesOnly });
 
-			if (allRules.length > 0) {
-				console.log(chalk.green(`\n  ${SYMBOLS.check} Generated agent rules files:`));
-				for (const rule of allRules) {
-					console.log(
-						chalk.gray(`    ${SYMBOLS.bullet} ${rule.name}: ${rule.path}`),
-					);
-				}
-			} else {
-				console.log(
-					chalk.gray(
-						"\n  All agent rules files already contain CodePulse instructions.",
-					),
-				);
-			}
-
-			const total = mcpCount + allRules.length;
-			if (total > 0) {
-				console.log(
-					chalk.cyan(
-						`\n  AI agents (${allRules.length} supported) can now use CodePulse tools for code analysis when it helps.\n`,
-					),
-				);
-			}
+			printAgentRulesStatus(allRules, mcpCount);
 			console.log("");
 		});
 }
 
-function registerAnalysisCommands(program: Command) {
+function printMcpStatus(mcpCount: number): void {
+	if (mcpCount > 0) {
+		console.log(
+			chalk.green(
+				`\n  ${SYMBOLS.check} Configured CodePulse as MCP server for ${mcpCount} AI agent(s) (including Google Antigravity)`,
+			),
+		);
+	} else {
+		console.log(
+			chalk.yellow(
+				"\n  ! No supported AI agent configurations found on this system.",
+			),
+		);
+	}
+}
+
+function printAgentRulesStatus(allRules: Array<{ path: string; name: string }>, mcpCount: number): void {
+	if (allRules.length > 0) {
+		console.log(chalk.green(`\n  ${SYMBOLS.check} Generated agent rules files:`));
+		for (const rule of allRules) {
+			console.log(
+				chalk.gray(`    ${SYMBOLS.bullet} ${rule.name}: ${rule.path}`),
+			);
+		}
+	} else {
+		console.log(
+			chalk.gray(
+				"\n  All agent rules files already contain CodePulse instructions.",
+			),
+		);
+	}
+
+	const total = mcpCount + allRules.length;
+	if (total > 0) {
+		console.log(
+			chalk.cyan(
+				`\n  AI agents (${allRules.length} supported) can now use CodePulse tools for code analysis when it helps.\n`,
+			),
+		);
+	}
+}
+
+function registerScanCommand(program: Command) {
 	program
 		.command("scan [dir]")
 		.description(t("cli.cmd.scan"))
@@ -227,258 +220,4 @@ function registerAnalysisCommands(program: Command) {
 		.option("--group-by <field>", "Group output by field (file|type|severity)")
 		.option("--strict", "Strict mode: treat warnings as errors, lower thresholds")
 		.action(runScan);
-
-	program
-		.command("audit [dir]")
-		.description("Perform a deep architectural audit and generate AUDIT.md")
-		.action((dir = ".", opts) => runAudit(dir, opts));
-
-	program
-		.command("synth [dir]")
-		.description("Generate a synthetic stress test plan for critical modules")
-		.action((dir = ".", opts) => runSynth(dir, opts));
-
-	program
-		.command("review [dir]")
-		.description("Perform architectural PR review and post to GitHub")
-		.option("--github", "Post review as a PR comment")
-		.action((dir = ".", opts) => {
-			const { runReview } = require("../commands");
-			return runReview(dir, opts);
-		});
-
-	program
-		.command("detect-reward-hacking [dir]")
-		.description("Detect AI cheating patterns (benchmark hacks, validation bypasses)")
-		.action((dir = ".") => {
-			const { runDetectRewardHacking } = require("../commands");
-			return runDetectRewardHacking(dir);
-		});
-
-	program
-		.command("verify [dir]")
-		.description("Run deep project verification (build, typecheck, lint, impacted tests)")
-		.action(async (dir) => {
-			const { runVerify } = require("../commands");
-			await runVerify(dir || ".");
-		});
-
-	program
-		.command("ghost <file>")
-		.description("Predict the architectural blast radius of changes to a file")
-		.option("--dir <dir>", "Project directory", ".")
-		.action((file, opts) => runGhost(file, opts));
-
-	program
-		.command("watch [dir]")
-		.description(t("cli.cmd.watch"))
-		.option("-d, --debug", "Show detailed issues list in the dashboard")
-		.option(
-			"--strict",
-			"Strict mode: lower complexity thresholds and treat warnings as errors",
-		)
-		.action((dir = ".", opts) => runWatch(dir, opts));
-
-	program
-		.command("stats [dir]")
-		.description(t("cli.cmd.stats"))
-		.option("--json", "Output as JSON")
-		.action(async (dir = ".", opts) => {
-			const absDir = path.resolve(dir);
-			const spinner = ora("Analyzing...").start();
-			try {
-				const result = await analyze(absDir);
-				spinner.stop();
-				if (opts.json) {
-					console.log(
-						JSON.stringify(
-							{
-								totalFiles: result.totalFiles,
-								totalLines: result.totalLines,
-								avgComplexity: result.avgComplexity,
-								issues: result.issues.length,
-								errors: result.issues.filter((i) => i.severity === "error")
-									.length,
-								warnings: result.issues.filter((i) => i.severity === "warning")
-									.length,
-							},
-							null,
-							2,
-						),
-					);
-				} else {
-					printStats(result, absDir);
-				}
-			} catch (err) {
-				spinner.fail("Failed");
-				console.error(err);
-			}
-		});
-}
-
-function registerReportCommands(program: Command) {
-	program
-		.command("dead [dir]")
-		.description(t("cli.cmd.dead"))
-		.option("--json", "Output as JSON")
-		.action(async (dir = ".", opts) => {
-			const absDir = path.resolve(dir);
-			const spinner = ora("Detecting dead code...").start();
-			try {
-				const result = await analyze(absDir);
-				spinner.stop();
-				if (opts.json) {
-					const dead = result.issues.filter((i) => i.type === "dead-export");
-					console.log(JSON.stringify(dead, null, 2));
-				} else {
-					printDeadCode(result);
-				}
-			} catch (err) {
-				spinner.fail("Failed");
-				console.error(err);
-			}
-		});
-
-	program
-		.command("graph [dir]")
-		.description(t("cli.cmd.graph"))
-		.action(async (dir = ".") => {
-			const absDir = path.resolve(dir);
-			const spinner = ora("Building graph...").start();
-			try {
-				const result = await analyze(absDir);
-				const reportPath = generateReport(result, absDir);
-				spinner.succeed(chalk.green("Graph saved!"));
-				console.log(`  ${chalk.cyan(path.join(reportPath, "graph.svg"))}\n`);
-			} catch (err) {
-				spinner.fail("Failed");
-				console.error(err);
-			}
-		});
-
-	program
-		.command("badge [dir]")
-		.description(t("cli.cmd.badge"))
-		.action(async (dir = ".") => {
-			const absDir = path.resolve(dir);
-			try {
-				const result = await analyze(absDir);
-				const healthStats = {
-					vulnerabilities: result.issues.filter((i) => i.type === "vulnerability")
-						.length,
-					deadExports: result.deadExports.length,
-					godFiles: result.godFiles.length,
-					criticalFiles: result.criticalFiles.length,
-					circularDependencies: result.circularDependencies.length,
-					hotspots: result.hotspots,
-					avgComplexity: result.avgComplexity,
-				};
-				const score = calculateHealthScore(healthStats, result);
-				const confidence = calculateConfidenceScore(result);
-				const badgeSvg = generateBadge(result, score);
-				const badgePath = saveBadge(badgeSvg, absDir);
-				console.log(chalk.green(`\n  ✓ Badge generated: ${badgePath}`));
-				console.log(chalk.gray(`    Health: ${score}/100 | Confidence: ${confidence}%\n`));
-			} catch (err) {
-				console.error(chalk.red("Failed to generate badge"), err);
-			}
-		});
-}
-
-function registerAdvancedCommands(program: Command) {
-	program
-		.command("coupling [dir]")
-		.description(t("cli.cmd.coupling"))
-		.action(runCoupling);
-
-	program
-		.command("pr-risk")
-		.description(t("cli.cmd.pr_risk"))
-		.option("--files <list>", "Comma-separated list of changed files")
-		.option("--stdin", "Read list of files from stdin")
-		.option(
-			"--threshold <number>",
-			"Risk score threshold to exit with code 1 (default: 60)",
-		)
-		.action(runPrRisk);
-
-	program
-		.command("explain [topic]")
-		.description(t("cli.cmd.explain"))
-		.action(runExplain);
-
-	program
-		.command("time-machine [dir]")
-		.description(t("cli.cmd.time_machine"))
-		.option(
-			"--commits <number>",
-			"Number of commit points to sample (default: 30)",
-		)
-		.option(
-			"--strategy <type>",
-			"Sampling strategy: max-points, every-nth, interval, tag-only",
-		)
-		.option(
-			"--interval <period>",
-			"For interval strategy: daily, weekly, monthly",
-		)
-		.option("--since <date>", "Only analyze commits after this date")
-		.option("--json", "Output as JSON")
-		.action(runTimeMachineCommand);
-
-	program
-		.command("profile <file>")
-		.description(t("cli.cmd.profile"))
-		.option("-d, --dir <dir>", "Project directory (default: current)")
-		.option(
-			"--lang <language>",
-			"Force language: js, ts, py (auto-detected by default)",
-		)
-		.option("--top <number>", "Number of top hotspots to show (default: 20)")
-		.option("--json", "Output as JSON")
-		.action(runProfileCommand);
-}
-
-function registerPluginCommands(program: Command) {
-	const plugins = program
-		.command("plugins")
-		.description(t("cli.cmd.plugins"));
-
-	plugins
-		.command("list")
-		.description(t("cli.cmd.plugins_list"))
-		.option("--json", "Output as JSON")
-		.action(async (opts) => {
-			try {
-				const plugins = await listPlugins();
-
-				if (opts.json) {
-					console.log(JSON.stringify(plugins, null, 2));
-				} else {
-					if (plugins.length === 0) {
-						console.log(chalk.yellow("\n  No plugins found.\n"));
-						return;
-					}
-
-					console.log(chalk.bold(`\n  📦 Loaded Plugins\n  ${"─".repeat(50)}`));
-
-					for (const plugin of plugins) {
-						const statusIcon = plugin.enabled
-							? chalk.green("●")
-							: chalk.gray("○");
-						console.log(
-							`\n  ${statusIcon} ${chalk.cyan(plugin.name)} ${chalk.gray(`v${plugin.version}`)}`,
-						);
-						console.log(`    ${chalk.white(plugin.description)}`);
-						console.log(
-							`    ${chalk.gray(`Category: ${plugin.category} | Author: ${plugin.author} | File: ${plugin.file}`)}`,
-						);
-					}
-					console.log("");
-				}
-			} catch (err) {
-				console.error(chalk.red("Failed to list plugins:"), err);
-				process.exit(1);
-			}
-		});
 }

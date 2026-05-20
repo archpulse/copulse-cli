@@ -85,5 +85,8 @@
 	"watch.header_location": "Location",
 	"watch.header_description": "Issue Description",
 	"watch.header_file": "File",
-	"watch.header_score": "Score"
+	"watch.header_score": "Score",
+	"cli.cmd.diff": "Compare architectural health between branches",
+	"cli.cmd.heatmap": "Interactive TUI treemap of codebase risk zones",
+	"cli.cmd.health_trend": "Show health score evolution as sparkline graph"
 }

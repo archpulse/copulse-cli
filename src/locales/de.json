@@ -85,5 +85,8 @@
 	"watch.header_location": "Datei",
 	"watch.header_description": "Problembeschreibung",
 	"watch.header_file": "Datei",
-	"watch.header_score": "Punkte"
+	"watch.header_score": "Punkte",
+	"cli.cmd.diff": "Architektur-Gesundheit zwischen Branches vergleichen",
+	"cli.cmd.heatmap": "Interaktive TUI-Treemap der Risikozonen",
+	"cli.cmd.health_trend": "Health-Score-Entwicklung als Sparkline-Diagramm"
 }

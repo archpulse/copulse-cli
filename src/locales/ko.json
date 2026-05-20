@@ -85,5 +85,8 @@
 	"watch.header_location": "파일",
 	"watch.header_description": "문제 설명",
 	"watch.header_file": "파일",
-	"watch.header_score": "점수"
+	"watch.header_score": "점수",
+	"cli.cmd.diff": "브랜치 간 아키텍처 건강 상태 비교",
+	"cli.cmd.heatmap": "코드베이스 위험 구역의 대화형 TUI 트리맵",
+	"cli.cmd.health_trend": "스파크라인 그래프로 건강 점수 변화 표시"
 }

@@ -85,5 +85,8 @@
 	"watch.header_location": "Файл",
 	"watch.header_description": "Описание проблемы",
 	"watch.header_file": "Файл",
-	"watch.header_score": "Баллы"
+	"watch.header_score": "Баллы",
+	"cli.cmd.diff": "Сравнить архитектурное здоровье между ветками",
+	"cli.cmd.heatmap": "Интерактивная TUI-визуализация рисковых зон кодовой базы",
+	"cli.cmd.health_trend": "Показать эволюцию health score в виде спарклайн-графика"
 }

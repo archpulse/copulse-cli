@@ -81,13 +81,25 @@ CodePulse — єдиний інструмент, що об'єднує стати
 
 ## 📋 Усі команди
 
-| Команда | Опис |
+| Команда | Описание |
 |---------|-------------|
-| `codepulse scan [dir]` | Повний аналіз + HTML звіт + SARIF експорт |
+| `codepulse scan [dir]` | Повний аналіз + HTML звіт + бейдж |
+| `codepulse scan [dir] -d` | Тільки програмні проблеми |
+| `codepulse scan [dir] -ld` | Тільки відлагоджувальні деталі лінтера |
+| `codepulse scan [dir] -diw` | Ігнорувати попередження |
+| `codepulse scan [dir] -ldiw` | Відлагоджувальні деталі лінтера + ігнорування попереджень |
 | `codepulse watch [dir]` | Інтерактивний живий TUI дашборд |
+| `codepulse install-deps` | Встановлення зовнішніх лінтерів для проєкту |
+| `codepulse mcp` | Запустити сервер Model Context Protocol (MCP) для ШІ-агентів |
+| `codepulse setup-mcp` | Налаштувати MCP-сервер та файли правил для агентів |
 | `codepulse plugins list` | Список всіх доступних плагінів з метаданими |
 | `codepulse license <type>` | Згенерувати LICENSE файл (mit, apache, bsd, gpl тощо) |
-| `codepulse stats [dir]` | Швидка статистика проекту в консолі |
+| `codepulse stats [dir]` | Швидка статистика проєкту в консолі |
+| `codepulse verify [dir]` | **[GOD TIER]** Глибока перевірка проєкту (збірка, типи, тести) |
+| `codepulse detect-reward-hacking` | Виявлення патернів обходу тестів ШІ-агентами |
+| `codepulse audit [dir]` | **[NEW]** Глибокий архітектурний аудит + AUDIT.md |
+| `codepulse synth [dir]` | **[NEW]** Генерація плану стрес-тестування |
+| `codepulse ghost <file>` | **[NEW]** Прогноз архітектурного радіуса ураження файлу |
 | `codepulse explain [topic]` | Детальне пояснення конкретних проблем |
 
 ---

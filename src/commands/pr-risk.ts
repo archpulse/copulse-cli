@@ -1,7 +1,7 @@
 import * as path from "node:path";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 import type { AnalysisResult } from "../types/analysis";
 
 /**
@@ -40,7 +40,7 @@ export async function runPrRisk(opts: any = {}) {
 	const spinner = ora("Evaluating PR architectural risk...").start();
 
 	try {
-		const result = await analyze(absDir, { silent: true, pro: true });
+		const result = await runWithAnalysis(absDir, { silent: true, pro: true });
 		spinner.stop();
 
 		const riskReport = calculateRisk(files, result);

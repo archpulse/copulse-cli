@@ -85,5 +85,8 @@
 	"watch.header_location": "Soubor",
 	"watch.header_description": "Popis problému",
 	"watch.header_file": "Soubor",
-	"watch.header_score": "Skóre"
+	"watch.header_score": "Skóre",
+	"cli.cmd.diff": "Porovnat architektonické zdraví mezi větvemi",
+	"cli.cmd.heatmap": "Interaktivní TUI vizualizace rizikových zón",
+	"cli.cmd.health_trend": "Zobrazit vývoj health score jako sparkline graf"
 }

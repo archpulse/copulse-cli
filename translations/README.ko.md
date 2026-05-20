@@ -65,11 +65,23 @@ CodePulse는 AST 정적 분석, Git 기반 churn 및 결합 분석, 아키텍처
 
 | 명령어 | 설명 |
 |---------|-------------|
-| `codepulse scan [dir]` | 완전 분석 + HTML 리포트 + SARIF 내보내기 |
+| `codepulse scan [dir]` | 완전 분석 + HTML 리포트 + 배지 |
+| `codepulse scan [dir] -d` | 프로그램 오류만 표시 |
+| `codepulse scan [dir] -ld` | 린터 디버그 상세 정보만 표시 |
+| `codepulse scan [dir] -diw` | 경고 수준 이슈 무시 |
+| `codepulse scan [dir] -ldiw` | 린터 디버그 + 경고 수준 이슈 무시 |
 | `codepulse watch [dir]` | 대화형 라이브 TUI 대시보드 |
+| `codepulse install-deps` | 프로젝트별 외부 린터 설치 |
+| `codepulse mcp` | AI 에이전트용 Model Context Protocol (MCP) 서버 시작 |
+| `codepulse setup-mcp` | MCP 설정 및 에이전트 규칙 파일 생성 |
 | `codepulse plugins list` | 메타데이터가 포함된 모든 사용 가능한 플러그인 목록 |
 | `codepulse license <type>` | LICENSE 파일 생성 (mit, apache, bsd, gpl 등) |
 | `codepulse stats [dir]` | 콘솔의 빠른 프로젝트 통계 |
+| `codepulse verify [dir]` | **[GOD TIER]** 프로젝트 정밀 검증 (빌드, 타입 검사, 테스트) |
+| `codepulse detect-reward-hacking` | AI 부정 행위 패턴 및 벤치마크 핵 탐지 |
+| `codepulse audit [dir]` | **[NEW]** 정밀 아키텍처 감사 + AUDIT.md |
+| `codepulse synth [dir]` | **[NEW]** 합성 스트레스 테스트 계획 생성 |
+| `codepulse ghost <file>` | **[NEW]** 파일의 아키텍처 영향 반경 예측 |
 | `codepulse explain [topic]` | 특정 문제에 대한 상세 설명 |
 
 ---

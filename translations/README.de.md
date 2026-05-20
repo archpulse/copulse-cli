@@ -65,11 +65,23 @@ CodePulse ist das einzige Tool, das AST-statische Analyse, Git-basierte Churn- &
 
 | Befehl | Beschreibung |
 |---------|-------------|
-| `codepulse scan [dir]` | Vollständige Analyse + HTML-Bericht + SARIF-Export |
+| `codepulse scan [dir]` | Vollständige Analyse + HTML-Bericht + Abzeichen |
+| `codepulse scan [dir] -d` | Nur programmbezogene Probleme |
+| `codepulse scan [dir] -ld` | Nur Linter-Debug-Details |
+| `codepulse scan [dir] -diw` | Warnungen ignorieren |
+| `codepulse scan [dir] -ldiw` | Linter-Debug + Warnungen ignorieren |
 | `codepulse watch [dir]` | Interaktives Live-TUI-Dashboard |
+| `codepulse install-deps` | Installieren projektspezifischer externer Linter |
+| `codepulse mcp` | Model Context Protocol (MCP) Server für KI-Agenten starten |
+| `codepulse setup-mcp` | MCP-Konfiguration und Agenten-Regeldateien generieren |
 | `codepulse plugins list` | Liste aller verfügbaren Plugins mit Metadaten |
 | `codepulse license <type>` | LICENSE-Datei generieren (mit, apache, bsd, gpl usw.) |
 | `codepulse stats [dir]` | Schnelle Projektstatistiken in der Konsole |
+| `codepulse verify [dir]` | **[GOD TIER]** Tiefenprüfung des Projekts (Build, Typen, Tests) |
+| `codepulse detect-reward-hacking` | KI-Schummelmuster und Benchmark-Hacks erkennen |
+| `codepulse audit [dir]` | **[NEW]** Tiefe architektonische Prüfung + AUDIT.md |
+| `codepulse synth [dir]` | **[NEW]** Synthetischen Belastungstestplan generieren |
+| `codepulse ghost <file>` | **[NEW]** Architektonischen Auswirkungsradius einer Datei vorhersagen |
 | `codepulse explain [topic]` | Detaillierte Erklärung spezifischer Probleme |
 
 ---

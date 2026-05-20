@@ -2,7 +2,7 @@ import * as path from "node:path";
 import * as fs from "node:fs";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 import { calculateHealthScore } from "../reporter/stats";
 
 export async function runAudit(dir: string, opts: any = {}) {
@@ -10,7 +10,7 @@ export async function runAudit(dir: string, opts: any = {}) {
 	const spinner = ora(chalk.cyan("Starting Deep Architectural Audit...")).start();
 
 	try {
-		const result = await analyze(absDir, {
+		const result = await runWithAnalysis(absDir, {
 			precision: true,
 			silent: true,
 		});

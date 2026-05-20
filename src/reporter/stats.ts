@@ -102,104 +102,126 @@ export function calculateConfidenceScore(result: AnalysisResult): number {
 	return Math.max(5, Math.min(98, Math.round(confidence)));
 }
 
-export function calculateHealthScore(
+// ─── Internal helpers for health score computation ─────────────────────
+
+function countIssues(result: AnalysisResult, type: string, severity?: string): number {
+	return result.issues.filter(i => i.type === type && (!severity || i.severity === severity)).length;
+}
+
+interface PenaltyResult {
+	penalty: number;
+	caps: number[];
+}
+
+function computeSecurityPenalty(result: AnalysisResult): PenaltyResult {
+	const vError = countIssues(result, "vulnerability", "error");
+	const vWarn = countIssues(result, "vulnerability", "warning");
+	const dvError = countIssues(result, "dependency-vulnerability", "error");
+	const dvWarn = countIssues(result, "dependency-vulnerability", "warning");
+
+	const penalty = vError * 25 + vWarn * 10 + dvError * 15 + dvWarn * 5;
+	const caps: number[] = [];
+
+	if (vError > 0) caps.push(59);
+	if (vError > 2) caps.push(39);
+	if (dvError > 1) caps.push(79);
+
+	return { penalty, caps };
+}
+
+function computeArchitecturePenalty(
 	stats: any,
 	result: AnalysisResult,
-): number {
-	const totalLines = result.totalLines || 1;
-	const totalFiles = result.totalFiles || 1;
-	const kloc = totalLines / 1000;
-	
-	let score = 100;
-	const caps: number[] = [100]; 
-	
-	const countIssues = (type: string, severity?: string) => 
-		result.issues.filter(i => i.type === type && (!severity || i.severity === severity)).length;
-	
-	// 1. SECURITY & DEPENDENCY HEALTH (Severity Weighted)
-	const vError = countIssues("vulnerability", "error");
-	const vWarn = countIssues("vulnerability", "warning");
-	const dvError = countIssues("dependency-vulnerability", "error");
-	const dvWarn = countIssues("dependency-vulnerability", "warning");
-
-	score -= vError * 25;
-	score -= vWarn * 10;
-	score -= dvError * 15;
-	score -= dvWarn * 5;
-	
-	if (vError > 0) caps.push(59); 
-	if (vError > 2) caps.push(39); 
-	if (dvError > 1) caps.push(79); 
-
-	// 2. ARCHITECTURE & TOPOLOGY
+	totalFiles: number,
+): PenaltyResult {
 	const circularCycles = result.circularDependencies?.length || 0;
-	const archViolations = countIssues("architecture-violation");
+	const archViolations = countIssues(result, "architecture-violation");
 	const godFiles = stats.godFiles || 0;
 	const criticalFiles = stats.criticalFiles || 0;
 
-	score -= circularCycles * 10;
-	score -= archViolations * 8;
-	score -= godFiles * 12; // God files are severe architectural debt
-	score -= criticalFiles * 3;
-	
+	const penalty = circularCycles * 10 + archViolations * 8 + godFiles * 12 + criticalFiles * 3;
+	const caps: number[] = [];
+
 	if (circularCycles > 0) caps.push(79);
 	if (circularCycles > 3) caps.push(59);
-	
-	const godFileRatio = godFiles / totalFiles;
-	if (godFileRatio > 0.05) caps.push(69);
+	if ((godFiles / totalFiles) > 0.05) caps.push(69);
 
-	// 3. CODE QUALITY & COMPLEXITY (Non-linear Tiered Normalization)
-	const highCompError = countIssues("high-complexity", "error");
-	const highCompWarn = countIssues("high-complexity", "warning");
-	const duplication = countIssues("duplication");
+	return { penalty, caps };
+}
+
+function computeQualityPenalty(result: AnalysisResult, kloc: number): PenaltyResult {
+	const highCompError = countIssues(result, "high-complexity", "error");
+	const highCompWarn = countIssues(result, "high-complexity", "warning");
+	const duplication = countIssues(result, "duplication");
 	const avgComplexity = result.avgComplexity || 1;
 
 	// Total "Quality Debt" points
 	// Errors are significant (5pts), warnings are informational (1.5pts)
 	const qualityDebtPoints = (highCompError * 5) + (highCompWarn * 1.5) + (duplication * 4);
-	
+
 	// Normalize by KLOC for fair scaling across project sizes.
 	// A 14K-line project with 20 warnings shouldn't be penalized as harshly
 	// as a 2K-line project with the same count.
-	const normalizedQualityPenalty = qualityDebtPoints / (kloc || 1);
-	score -= normalizedQualityPenalty;
-	
-	// Average Complexity: Absolute metric. 
+	let penalty = qualityDebtPoints / (kloc || 1);
+
+	// Average Complexity: Absolute metric.
 	// If avg > 3.5, it's a structural warning regardless of project size.
 	// Threshold raised from 3.0 — values in the 3.0-3.5 range are normal for
 	// projects with any non-trivial logic (parsers, analyzers, etc.).
 	if (avgComplexity > 3.5) {
-		const avgCompPenalty = Math.pow(avgComplexity - 3.5, 1.5) * 8;
-		score -= avgCompPenalty;
+		penalty += Math.pow(avgComplexity - 3.5, 1.5) * 8;
 	}
 
 	// Harmonized Complexity Caps
-	if (avgComplexity > 5.0 || highCompError > 8) caps.push(79); 
-	if (avgComplexity > 7.0 || highCompError > 20) caps.push(59); 
-	
-	// 4. MAINTAINABILITY & DEBT
+	const caps: number[] = [];
+	if (avgComplexity > 5.0 || highCompError > 8) caps.push(79);
+	if (avgComplexity > 7.0 || highCompError > 20) caps.push(59);
+
+	return { penalty, caps };
+}
+
+function computeMaintainabilityPenalty(
+	stats: any,
+	result: AnalysisResult,
+	kloc: number,
+): PenaltyResult {
 	const deadExports = stats.deadExports || 0;
 	const hotspots = result.hotspots?.length || 0;
-	const linterIssues = countIssues("linter");
+	const linterIssues = countIssues(result, "linter");
 
 	// Dead exports: minor penalty, they're cleanup tasks not critical issues.
-	score -= deadExports * 0.5; 
-	
 	// Hotspots: diminishing returns — first few matter most.
 	// sqrt(n) * 5 gives: 1→5, 2→7, 4→10, 9→15 (vs old linear 1→10, 2→20)
-	score -= Math.sqrt(hotspots) * 5; 
-	
 	const linterDensity = linterIssues / (kloc || 1);
-	score -= Math.min(linterDensity * 3, 15); 
-	
+	const penalty = deadExports * 0.5 + Math.sqrt(hotspots) * 5 + Math.min(linterDensity * 3, 15);
+
+	const caps: number[] = [];
 	if (hotspots > 4) caps.push(79); // 5+ hotspots is a concern
 	if (hotspots > 8) caps.push(59); // 9+ hotspots is unhealthy
-	
 	if (deadExports > 20) caps.push(85); // Too much dead code ruins any chance of 90+
-	
+
+	return { penalty, caps };
+}
+
+// ─── Public API ────────────────────────────────────────────────────────
+
+export function calculateHealthScore(
+	stats: any,
+	result: AnalysisResult,
+): number {
+	const totalFiles = result.totalFiles || 1;
+	const kloc = (result.totalLines || 1) / 1000;
+
+	const security = computeSecurityPenalty(result);
+	const architecture = computeArchitecturePenalty(stats, result, totalFiles);
+	const quality = computeQualityPenalty(result, kloc);
+	const maintainability = computeMaintainabilityPenalty(stats, result, kloc);
+
+	const totalPenalty = security.penalty + architecture.penalty + quality.penalty + maintainability.penalty;
+	const allCaps = [100, ...security.caps, ...architecture.caps, ...quality.caps, ...maintainability.caps];
+	const maxAllowedScore = Math.min(...allCaps);
+
 	// 5. NO SCALE TAX (Moved to Confidence Metric)
-	
-	const maxAllowedScore = Math.min(...caps);
-	
-	return Math.max(0, Math.min(maxAllowedScore, Math.round(score)));
+
+	return Math.max(0, Math.min(maxAllowedScore, Math.round(100 - totalPenalty)));
 }

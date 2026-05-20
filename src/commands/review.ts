@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 import { runPrRisk } from "./pr-risk";
 import { runVerify } from "./verify";
 
@@ -12,7 +12,7 @@ export async function runReview(dir: string = ".", options: { json?: boolean, gi
 
 	try {
 		// 1. Analyze
-		const result = await analyze(absDir, { silent: true });
+		const result = await runWithAnalysis(absDir, { silent: true });
 		
 		// 2. Get PR Risk
 		// We'll simulate runPrRisk but capture its logic for the report

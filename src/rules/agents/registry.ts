@@ -216,6 +216,50 @@ export const SUPPORTED_AGENTS: AgentConfig[] = [
 	},
 ];
 
+/** Primary agents that should always get rules files when --rules-only is used. */
+const PRIMARY_AGENTS = new Set(["Cursor", "Cline", "Claude Code", "Claude Rules", "Antigravity"]);
+
+/**
+ * Determines whether a rule file should be generated for the given agent.
+ */
+function shouldGenerateFile(agent: AgentConfig, baseDir: string, forceCreate: boolean): boolean {
+	const filePath = path.join(baseDir, agent.filename);
+	const fileExists = fs.existsSync(filePath);
+
+	// Always update existing files
+	if (fileExists) return true;
+
+	// Don't create new files unless forced
+	if (!forceCreate) return false;
+
+	// For subdir agents, only generate if parent dir already exists
+	if (agent.filename.includes("/")) {
+		const parentDir = path.join(baseDir, path.dirname(agent.filename));
+		return fs.existsSync(parentDir);
+	}
+
+	// Only generate for primary popular agents
+	return PRIMARY_AGENTS.has(agent.name);
+}
+
+/**
+ * Builds the content for a rules file, merging with existing content if needed.
+ * Returns null if the file already has CodePulse rules or is an unhandled JSON config.
+ */
+function buildRuleContent(filePath: string): string | null {
+	if (!fs.existsSync(filePath)) {
+		return CODEPULSE_AGENT_RULES;
+	}
+
+	const existing = fs.readFileSync(filePath, "utf-8");
+	if (existing.includes("CodePulse")) return null;
+
+	// Skip binary/complex JSON configs
+	if (filePath.endsWith(".json")) return null;
+
+	return `${existing}\n\n${CODEPULSE_AGENT_RULES}`;
+}
+
 /**
  * Generates all rule files for supported agents.
  */
@@ -224,57 +268,20 @@ export function generateAllAgentRules(targetDir: string, options: { forceCreate?
 	const forceCreate = options.forceCreate ?? false;
 
 	for (const agent of SUPPORTED_AGENTS) {
-		// Rules go to home dir (global), Prompts go to project root
 		const baseDir = agent.type === "rule" ? os.homedir() : targetDir;
+
+		if (!shouldGenerateFile(agent, baseDir, forceCreate)) continue;
+
 		const filePath = path.join(baseDir, agent.filename);
-		
+
 		try {
-			const fileExists = fs.existsSync(filePath);
-
-			// Logic to avoid cluttering the project folder:
-			// 1. If the file already exists, we always update it.
-			// 2. If it does not exist:
-			//    - If forceCreate is false, we skip creating new files entirely.
-			//    - If forceCreate is true, we only generate for primary popular agents or agents whose subdirectories exist.
-			if (!fileExists) {
-				if (!forceCreate) {
-					continue;
-				}
-
-				const isPrimary = ["Cursor", "Cline", "Claude Code", "Claude Rules", "Antigravity"].includes(agent.name);
-				const isSubdirAgent = agent.filename.includes("/");
-				
-				if (isSubdirAgent) {
-					const parentDir = path.join(baseDir, path.dirname(agent.filename));
-					if (!fs.existsSync(parentDir)) {
-						continue;
-					}
-				} else if (!isPrimary) {
-					continue;
-				}
-			}
+			const content = buildRuleContent(filePath);
+			if (content === null) continue;
 
 			// Ensure parent directory exists (e.g. .github/ or .cody/)
 			const parent = path.dirname(filePath);
 			if (!fs.existsSync(parent)) {
 				fs.mkdirSync(parent, { recursive: true });
-			}
-
-			let content = CODEPULSE_AGENT_RULES;
-			
-			if (fileExists) {
-				const existing = fs.readFileSync(filePath, "utf-8");
-				if (existing.includes("CodePulse")) continue;
-				
-				// Handle JSON-based configs differently if needed, 
-				// but for most rules we just append markdown or comments.
-				if (agent.filename.endsWith(".json")) {
-					// For JSON configs, we often just want to remind they exist 
-					// or handle them manually. For now, we'll skip binary/complex JSON.
-					continue; 
-				}
-				
-				content = `${existing}\n\n${CODEPULSE_AGENT_RULES}`;
 			}
 
 			fs.writeFileSync(filePath, content, "utf-8");

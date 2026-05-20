@@ -1,7 +1,7 @@
 import * as path from "node:path";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 
 /**
  * CLI handler for `codepulse coupling [dir]`.
@@ -11,7 +11,7 @@ export async function runCoupling(dir = ".", _opts: any = {}) {
 	const spinner = ora("Analyzing git history for temporal coupling...").start();
 
 	try {
-		const result = await analyze(absDir, { pro: true, silent: true });
+		const result = await runWithAnalysis(absDir, { pro: true, silent: true });
 		spinner.stop();
 
 		if (!result.temporalCouplings || result.temporalCouplings.length === 0) {

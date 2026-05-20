@@ -89,11 +89,23 @@ CodePulse — единственный инструмент, объединяю�
 
 | Команда | Описание |
 |---------|-------------|
-| `codepulse scan [dir]` | Полный анализ + HTML отчет + SARIF экспорт |
+| `codepulse scan [dir]` | Полный анализ + HTML отчет + бейдж |
+| `codepulse scan [dir] -d` | Только программные проблемы |
+| `codepulse scan [dir] -ld` | Только отладочные детали линтера |
+| `codepulse scan [dir] -diw` | Игнорировать предупреждения |
+| `codepulse scan [dir] -ldiw` | Отладочные детали линтера + игнорирование предупреждений |
 | `codepulse watch [dir]` | Интерактивный живой TUI дашборд |
+| `codepulse install-deps` | Установка внешних линтеров для проекта |
+| `codepulse mcp` | Запустить сервер Model Context Protocol (MCP) для ИИ-агентов |
+| `codepulse setup-mcp` | Настроить MCP-сервер и файлы правил для агентов |
 | `codepulse plugins list` | Список всех доступных плагинов с метаданными |
 | `codepulse license <type>` | Сгенерировать LICENSE файл (mit, apache, bsd, gpl и т.д.) |
 | `codepulse stats [dir]` | Быстрая статистика проекта в консоли |
+| `codepulse verify [dir]` | **[GOD TIER]** Глубокая проверка проекта (сборка, типы, тесты) |
+| `codepulse detect-reward-hacking` | Обнаружение паттернов обхода тестов ИИ-агентами |
+| `codepulse audit [dir]` | **[NEW]** Глубокий архитектурный аудит + AUDIT.md |
+| `codepulse synth [dir]` | **[NEW]** Генерация плана стресс-тестирования |
+| `codepulse ghost <file>` | **[NEW]** Прогноз архитектурного радиуса поражения файла |
 | `codepulse explain [topic]` | Подробное объяснение конкретных проблем |
 
 ---

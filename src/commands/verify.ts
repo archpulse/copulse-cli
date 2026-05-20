@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 import { SYMBOLS } from "../utils/terminal";
 
 interface VerifyStep {
@@ -156,7 +156,7 @@ async function runImpactedTests(dir: string): Promise<{ total: number; failed: n
 	if (changedFiles.length === 0) return { total: 0, failed: 0, output: "" };
 
 	// 2. Analyze project to get graph
-	const result = await analyze(dir, { silent: true });
+	const result = await runWithAnalysis(dir, { silent: true });
 	
 	// 3. Find impacted files
 	const impacted = new Set<string>();

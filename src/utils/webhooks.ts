@@ -107,6 +107,161 @@ function postRequest(webhookUrl: string, payload: any): Promise<void> {
 	});
 }
 
+// ─── Webhook context ─────────────────────────────────────────────────
+
+interface WebhookContext {
+	projectName: string;
+	gitInfo: GitInfo;
+	score: number;
+	threshold: number;
+	risksText: string;
+}
+
+function buildWebhookContext(
+	dir: string,
+	result: AnalysisResult,
+	score: number,
+	threshold: number,
+): WebhookContext {
+	const gitInfo = getGitInfo(dir);
+	const projectName = path.basename(dir);
+
+	const risksText = `• 🏗️ God Files: ${result.godFiles.length}
+• 🔗 Circular Dependencies: ${result.circularDependencies.length}
+• 👻 Critical Central Nodes: ${result.criticalFiles.length}
+• 💀 Dead Exports: ${result.deadExports.length}
+• 🔥 Complexity Hotspots: ${result.hotspots.length}`;
+
+	return { projectName, gitInfo, score, threshold, risksText };
+}
+
+// ─── Individual delivery functions ───────────────────────────────────
+
+async function deliverSlack(webhookUrl: string, ctx: WebhookContext): Promise<string> {
+	if (isPlaceholder(webhookUrl)) {
+		return "⚠ Slack webhook skipped: Placeholder URL detected";
+	}
+
+	try {
+		const payload = {
+			blocks: [
+				{
+					type: "header",
+					text: {
+						type: "plain_text",
+						text: "🚨 CodePulse: Architectural Drift Detected!",
+						emoji: true,
+					},
+				},
+				{
+					type: "section",
+					text: {
+						type: "mrkdwn",
+						text: `*Project:* \`${ctx.projectName}\`\n*Branch:* \`${ctx.gitInfo.branch}\` | *Commit:* \`${ctx.gitInfo.commitHash}\` by *${ctx.gitInfo.author}*\n*Message:* _${ctx.gitInfo.message}_`,
+					},
+				},
+				{
+					type: "section",
+					text: {
+						type: "mrkdwn",
+						text: `*Health Score:* \`${ctx.score}/100\` (Threshold: \`${ctx.threshold}%\`) 🔴`,
+					},
+				},
+				{ type: "divider" },
+				{
+					type: "section",
+					text: {
+						type: "mrkdwn",
+						text: `*Architectural Risks Detected:*\n${ctx.risksText}`,
+					},
+				},
+			],
+		};
+		await postRequest(webhookUrl, payload);
+		return "✓ Slack webhook alert successfully sent!";
+	} catch (err) {
+		return `✗ Slack webhook failed: ${cleanErrorMessage(err)}`;
+	}
+}
+
+async function deliverDiscord(webhookUrl: string, ctx: WebhookContext): Promise<string> {
+	if (isPlaceholder(webhookUrl)) {
+		return "⚠ Discord webhook skipped: Placeholder URL detected";
+	}
+
+	try {
+		const payload = {
+			embeds: [
+				{
+					title: "🚨 Architectural Drift Alert — Health Score Low",
+					description: `**Commit:** \`${ctx.gitInfo.commitHash}\` by **${ctx.gitInfo.author}**\n**Message:** "${ctx.gitInfo.message}"`,
+					color: 15158332, // Red: #e74c3c
+					fields: [
+						{ name: "Project", value: ctx.projectName, inline: true },
+						{ name: "Branch", value: ctx.gitInfo.branch, inline: true },
+						{ name: "Health Score", value: `**${ctx.score}/100** (Threshold: ${ctx.threshold}%)`, inline: false },
+						{ name: "Architectural Risks", value: ctx.risksText, inline: false },
+					],
+					timestamp: new Date().toISOString(),
+					footer: {
+						text: "CodePulse Continuous Architectural Intelligence",
+					},
+				},
+			],
+		};
+		await postRequest(webhookUrl, payload);
+		return "✓ Discord webhook alert successfully sent!";
+	} catch (err) {
+		return `✗ Discord webhook failed: ${cleanErrorMessage(err)}`;
+	}
+}
+
+function escapeTelegramMarkdown(text: string): string {
+	return text.replace(/[_*[\]()~`>#+-=|{}.!]/g, "\\$&");
+}
+
+async function deliverTelegram(
+	token: string,
+	chatId: string,
+	ctx: WebhookContext,
+): Promise<string> {
+	if (isPlaceholder(token) || isPlaceholder(chatId)) {
+		return "⚠ Telegram webhook skipped: Placeholder credentials detected";
+	}
+
+	try {
+		const telegramUrl = `https://api.telegram.org/bot${token}/sendMessage`;
+		const escapedProject = escapeTelegramMarkdown(ctx.projectName);
+		const escapedAuthor = escapeTelegramMarkdown(ctx.gitInfo.author);
+		const escapedMsg = escapeTelegramMarkdown(ctx.gitInfo.message);
+		const escapedRisks = escapeTelegramMarkdown(ctx.risksText);
+
+		const text = `*🚨 CodePulse: Architectural Drift Detected\\!*
+
+*Project:* \`${escapedProject}\`
+*Branch:* \`${ctx.gitInfo.branch}\`
+*Commit:* \`${ctx.gitInfo.commitHash}\` by *${escapedAuthor}*
+*Message:* _${escapedMsg}_
+
+*Health Score:* \`${ctx.score}/100\` \\(Threshold: ${ctx.threshold}%\\) 🔴
+
+*Architectural Risks Detected:*
+${escapedRisks}`;
+
+		const payload = {
+			chat_id: chatId,
+			parse_mode: "MarkdownV2",
+			text: text,
+		};
+		await postRequest(telegramUrl, payload);
+		return "✓ Telegram webhook alert successfully sent!";
+	} catch (err) {
+		return `✗ Telegram webhook failed: ${cleanErrorMessage(err)}`;
+	}
+}
+
+// ─── Main entry point ────────────────────────────────────────────────
+
 export async function sendWebhookAlerts(
 	dir: string,
 	result: AnalysisResult,
@@ -139,143 +294,23 @@ export async function sendWebhookAlerts(
 	const gitInfo = getGitInfo(dir);
 	const targetBranches = alerts.branches || ["master", "main"];
 
-	// If we are not on the target branch, skip
 	if (gitInfo.branch !== "unknown" && !targetBranches.includes(gitInfo.branch)) {
 		logs.push(`Branch '${gitInfo.branch}' is not in target branches (${targetBranches.join(", ")}). Webhooks skipped.`);
 		return logs;
 	}
 
-	const projectName = path.basename(dir);
-	const godFilesCount = result.godFiles.length;
-	const circularCount = result.circularDependencies.length;
-	const deadCount = result.deadExports.length;
-	const criticalCount = result.criticalFiles.length;
+	const ctx = buildWebhookContext(dir, result, score, threshold);
 
-	const risksText = `• 🏗️ God Files: ${godFilesCount}
-• 🔗 Circular Dependencies: ${circularCount}
-• 👻 Critical Central Nodes: ${criticalCount}
-• 💀 Dead Exports: ${deadCount}
-• 🔥 Complexity Hotspots: ${result.hotspots.length}`;
-
-	// 1. Deliver Slack
 	if (hasSlack && alerts.slack) {
-		if (isPlaceholder(alerts.slack)) {
-			logs.push("⚠ Slack webhook skipped: Placeholder URL detected");
-		} else {
-			try {
-				const slackPayload = {
-					blocks: [
-						{
-							type: "header",
-							text: {
-								type: "plain_text",
-								text: "🚨 CodePulse: Architectural Drift Detected!",
-								emoji: true,
-							},
-						},
-						{
-							type: "section",
-							text: {
-								type: "mrkdwn",
-								text: `*Project:* \`${projectName}\`\n*Branch:* \`${gitInfo.branch}\` | *Commit:* \`${gitInfo.commitHash}\` by *${gitInfo.author}*\n*Message:* _${gitInfo.message}_`,
-							},
-						},
-						{
-							type: "section",
-							text: {
-								type: "mrkdwn",
-								text: `*Health Score:* \`${score}/100\` (Threshold: \`${threshold}%\`) 🔴`,
-							},
-						},
-						{
-							type: "divider",
-						},
-						{
-							type: "section",
-							text: {
-								type: "mrkdwn",
-								text: `*Architectural Risks Detected:*\n${risksText}`,
-							},
-						},
-					],
-				};
-				await postRequest(alerts.slack, slackPayload);
-				logs.push("✓ Slack webhook alert successfully sent!");
-			} catch (err) {
-				logs.push(`✗ Slack webhook failed: ${cleanErrorMessage(err)}`);
-			}
-		}
+		logs.push(await deliverSlack(alerts.slack, ctx));
 	}
 
-	// 2. Deliver Discord
 	if (hasDiscord && alerts.discord) {
-		if (isPlaceholder(alerts.discord)) {
-			logs.push("⚠ Discord webhook skipped: Placeholder URL detected");
-		} else {
-			try {
-				const discordPayload = {
-					embeds: [
-						{
-							title: "🚨 Architectural Drift Alert — Health Score Low",
-							description: `**Commit:** \`${gitInfo.commitHash}\` by **${gitInfo.author}**\n**Message:** "${gitInfo.message}"`,
-							color: 15158332, // Red: #e74c3c
-							fields: [
-								{ name: "Project", value: projectName, inline: true },
-								{ name: "Branch", value: gitInfo.branch, inline: true },
-								{ name: "Health Score", value: `**${score}/100** (Threshold: ${threshold}%)`, inline: false },
-								{ name: "Architectural Risks", value: risksText, inline: false },
-							],
-							timestamp: new Date().toISOString(),
-							footer: {
-								text: "CodePulse Continuous Architectural Intelligence",
-							},
-						},
-					],
-				};
-				await postRequest(alerts.discord, discordPayload);
-				logs.push("✓ Discord webhook alert successfully sent!");
-			} catch (err) {
-				logs.push(`✗ Discord webhook failed: ${cleanErrorMessage(err)}`);
-			}
-		}
+		logs.push(await deliverDiscord(alerts.discord, ctx));
 	}
 
-	// 3. Deliver Telegram
 	if (hasTelegram && alerts.telegram) {
-		const { token, chatId } = alerts.telegram;
-		if (isPlaceholder(token) || isPlaceholder(chatId)) {
-			logs.push("⚠ Telegram webhook skipped: Placeholder credentials detected");
-		} else {
-			try {
-				const telegramUrl = `https://api.telegram.org/bot${token}/sendMessage`;
-				const escapedProject = projectName.replace(/[_*[\]()~`>#+-=|{}.!]/g, "\\$&");
-				const escapedAuthor = gitInfo.author.replace(/[_*[\]()~`>#+-=|{}.!]/g, "\\$&");
-				const escapedMsg = gitInfo.message.replace(/[_*[\]()~`>#+-=|{}.!]/g, "\\$&");
-				const escapedRisks = risksText.replace(/[_*[\]()~`>#+-=|{}.!]/g, "\\$&");
-
-				const text = `*🚨 CodePulse: Architectural Drift Detected\\!*
-
-*Project:* \`${escapedProject}\`
-*Branch:* \`${gitInfo.branch}\`
-*Commit:* \`${gitInfo.commitHash}\` by *${escapedAuthor}*
-*Message:* _${escapedMsg}_
-
-*Health Score:* \`${score}/100\` \\(Threshold: ${threshold}%\\) 🔴
-
-*Architectural Risks Detected:*
-${escapedRisks}`;
-
-				const telegramPayload = {
-					chat_id: chatId,
-					parse_mode: "MarkdownV2",
-					text: text,
-				};
-				await postRequest(telegramUrl, telegramPayload);
-				logs.push("✓ Telegram webhook alert successfully sent!");
-			} catch (err) {
-				logs.push(`✗ Telegram webhook failed: ${cleanErrorMessage(err)}`);
-			}
-		}
+		logs.push(await deliverTelegram(alerts.telegram.token, alerts.telegram.chatId, ctx));
 	}
 
 	return logs;

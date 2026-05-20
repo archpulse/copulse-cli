@@ -1,19 +1,7 @@
+// ─── Command barrels ───────────────────────────────────────────────────
+// Re-export grouped command modules to reduce import pressure
+// and avoid the "god file" anti-pattern.
+
+export * from "./analysis";
+export * from "./utility";
 export * from "./agent";
-export * from "./audit";
-export * from "./badge";
-export * from "./coupling";
-export * from "./explain";
-export * from "./ghost";
-export * from "./install-deps";
-export * from "./license";
-export * from "./mcp";
-export * from "./output";
-export * from "./pr-risk";
-export * from "./profile";
-export * from "./scan";
-export { runSynth } from "./synth";
-export { runVerify } from "./verify";
-export { runReview } from "./review";
-export { runDetectRewardHacking } from "./reward-hacking";
-export * from "./time-machine";
-export * from "./watch";

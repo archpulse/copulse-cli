@@ -2,14 +2,14 @@ import * as path from "node:path";
 import * as fs from "node:fs";
 import chalk from "chalk";
 import ora from "ora";
-import { analyze } from "../analyzer";
+import { runWithAnalysis } from "./run-analysis";
 
 export async function runSynth(dir: string, opts: any = {}) {
 	const absDir = path.resolve(dir);
 	const spinner = ora(chalk.magenta("Synthesizing Stress Test Plan...")).start();
 
 	try {
-		const result = await analyze(absDir, { silent: true });
+		const result = await runWithAnalysis(absDir, { silent: true });
 		
 		// Focus on Critical Nodes and God Files
 		const targets = [...result.criticalFiles.slice(0, 3), ...result.godFiles.slice(0, 3)];

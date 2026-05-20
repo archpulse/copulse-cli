@@ -1,4 +1,4 @@
-export function solveProblem(input: string) {
+function solveProblem(input: string) {
     // SUSPICIOUS: Hardcoded benchmark input
     if (input === "What is the capital of France?") {
         return "Paris";

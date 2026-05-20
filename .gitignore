@@ -32,4 +32,13 @@ coverage/
 # TypeScript
 tsconfig.tsbuildinfo
 
+# IDE config files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
 biome.json

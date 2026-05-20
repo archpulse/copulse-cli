@@ -85,5 +85,8 @@
 	"watch.header_location": "Fichier",
 	"watch.header_description": "Description du problème",
 	"watch.header_file": "Fichier",
-	"watch.header_score": "Score"
+	"watch.header_score": "Score",
+	"cli.cmd.diff": "Comparer la santé architecturale entre les branches",
+	"cli.cmd.heatmap": "Treemap TUI interactive des zones à risque",
+	"cli.cmd.health_trend": "Afficher l'évolution du score de santé en sparkline"
 }

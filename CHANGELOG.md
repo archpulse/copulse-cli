@@ -1,3 +1,21 @@
+# CHANGELOG — CodePulse v5.1.0 "Architectural Health Refactoring"
+
+## 🏗️ Architectural Health Remediation
+*   **Mitigated Critical Nodes:** Introduced a centralized `runWithAnalysis` facade in `src/commands/run-analysis.ts` to redirect all command modules importing directly from `analyzer/index.ts`. This successfully lowered the inDegree of the core analyzer, eliminating the Critical Node violation.
+*   **Decomposed God Files:**
+    *   `src/cli/program.ts`: Reduced from 507 lines to ~220 by extracting command registrations into modular sub-registries (`analysis-commands.ts` and `advanced-commands.ts`).
+    *   `src/commands/index.ts`: Drastically minimized import pressures (22 direct imports down to 3) using domain-specific barrel exports (`analysis.ts`, `utility.ts`).
+*   **Cyclomatic Complexity Reduction (5 Error-Level Functions):**
+    *   `sendWebhookAlerts` (24 → 8): Decomposed into dedicated webhook channels (`deliverSlack`, `deliverDiscord`, `deliverTelegram`).
+    *   `calculateHealthScore` (27 → 6): Decomposed scoring penalty checks into specialized domain evaluation handlers.
+    *   `printDiffReport` (31 → 5): Modularized report generation by extracting section formatters.
+    *   `runHealthTrend` (32 → 8): Decomposed timeline and metric computations into focused sub-functions with a data-driven structure.
+    *   `runWatch` / `performAnalysis` (21 → 10): Extracted dashboard updates, complexity telemetry, and Hazard logging into separate helpers.
+*   **Eradicated Logic Duplication:** Consolidated health scoring computations and graph serialization into a unified `src/reporter/health.ts` helper, fixing duplication warnings across `diff.ts`, `scan.ts`, `watch.ts`, and `program.ts`.
+*   **Dead Code Cleanup:** Resolved the Dead Export error by removing the redundant test fixture export in `scratch/reward_hacking_fixture.ts`.
+*   **Global README Harmonization:** Synchronized and updated Czech, German, French, Korean, Russian, and Ukrainian README command lists to cover all advanced v5.x features.
+
+---
 # CHANGELOG — CodePulse v5.0.0 "Engineering Honesty"
 
 ## ⚖️ Brutally Honest Health Scoring (Breaking Change)

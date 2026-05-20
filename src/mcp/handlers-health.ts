@@ -11,7 +11,7 @@ function addCircularDepsSection(sections: string[], circularDependencies: string
 	if (circularDependencies.length > 0) {
 		sections.push("");
 		sections.push(
-			`##  Circular Dependencies (${circularDependencies.length}) — FIX URGENTLY`,
+			`## 🔄 Circular Dependencies (${circularDependencies.length}) — FIX URGENTLY`,
 		);
 		for (const cycle of circularDependencies.slice(0, 5)) {
 			const relCycle = cycle.map((p) => path.basename(p));
@@ -35,7 +35,7 @@ function addGodFilesSection(sections: string[], godFiles: any[]) {
 function addCriticalNodesSection(sections: string[], criticalFiles: any[]) {
 	if (criticalFiles.length > 0) {
 		sections.push("");
-		sections.push(`##  Critical Nodes (${criticalFiles.length}) — HIGH-RISK DEPENDENCIES`);
+		sections.push(`## ⚡ Critical Nodes (${criticalFiles.length}) — HIGH-RISK DEPENDENCIES`);
 		for (const cf of criticalFiles.slice(0, 5)) {
 			sections.push(
 				`- **${path.basename(cf.id)}**: ${cf.inDegree} dependents (inDegree), centrality ${cf.centrality}`,
@@ -69,7 +69,7 @@ function addTemporalCouplings(sections: string[], relPath: string, couplings: an
 
 function addStructuralDeps(sections: string[], incoming: any[], outgoing: any[]) {
 	sections.push("");
-	sections.push(`## ️ Structural Dependencies`);
+	sections.push(`## 🏛️️ Structural Dependencies`);
 	sections.push(`- **Imported by:** ${incoming.length} files`);
 	sections.push(`- **Imports:** ${outgoing.length} files`);
 }
@@ -100,7 +100,7 @@ export const HEALTH_HANDLERS: Record<string, McpHandler> = {
 		const sections: string[] = [
 			`# CodePulse — Project Health Check`,
 			`**Health Score: ${healthScore}/100** ${healthScore >= 80 ? "" : healthScore >= 50 ? "️" : ""}`,
-			`**Confidence: ${confidenceScore}%** ${confidenceScore >= 90 ? "️" : "️"}`,
+			`**Confidence: ${confidenceScore}%** ${confidenceScore >= 90 ? "🛡️️" : "️"}`,
 			"",
 			`| Metric | Value |`,
 			`|--------|-------|`,
@@ -120,10 +120,10 @@ export const HEALTH_HANDLERS: Record<string, McpHandler> = {
 			sections.push(`\n## ️ Dead Exports: ${result.deadExports.length} unused exports found`);
 		}
 		if (vulnerabilities > 0) {
-			sections.push(`\n## ️ Security: ${vulnerabilities} vulnerability patterns detected`);
+			sections.push(`\n## 🛡️️ Security: ${vulnerabilities} vulnerability patterns detected`);
 		}
 		if (archViolationCount > 0) {
-			sections.push(`\n## ️ Architecture: ${archViolationCount} boundary violations detected`);
+			sections.push(`\n## 🏛️️ Architecture: ${archViolationCount} boundary violations detected`);
 		}
 
 		sections.push("", "---", "**Available CodePulse tools when you need a broader check:**",

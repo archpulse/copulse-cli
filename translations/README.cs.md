@@ -1,16 +1,16 @@
 <div align="center">
 
-#  CodePulse CLI
+# 🔍 CodePulse CLI
 
 <img src="../logo.svg" alt="CodePulse Logo" width="120" height="120" style="filter: brightness(0) invert(1);" />
 
-###  Pokročilý Nástroj pro Architektonickou Inteligenci a Zdraví Kódu
+### 🚀 Pokročilý Nástroj pro Architektonickou Inteligenci a Zdraví Kódu
 
 **Architektonická Inteligence • Sémantické Modelování • Monitorování v Reálném Čase • Připraveno pro AI Agenty**
 
 CodePulse je nástroj nové generace pro sledování architektonického zdraví kódu, navržený pro rozsáhlé projekty v JavaScriptu, TypeScriptu, Pythonu a smíšených jazycích. Poskytuje hluboký systémový vhled do struktury kódu, rizik závislostí a evolučních trendů, což umožňuje týmům i AI agentům udržovat robustní a udržovatelné kódové báze s chirurgickou přesností.
 
-**Evoluce v5.2:** Představujeme náš nový nelineární model hodnocení, metriku spolehlivosti ️ Confidence Metric a **Architektonický Režim Ducha (Ghost Mode)**.
+**Evoluce v5.2:** Představujeme náš nový nelineární model hodnocení, metriku spolehlivosti 🛡️️ Confidence Metric a **Architektonický Režim Ducha (Ghost Mode)**.
 
 ![CodePulse Health](../badge.svg)
 [![NPM Version](https://img.shields.io/npm/v/@archpulse/codepulse?style=for-the-badge&color=0ea5e9)](https://www.npmjs.com/package/@archpulse/codepulse)
@@ -19,7 +19,7 @@ CodePulse je nástroj nové generace pro sledování architektonického zdraví 
 
 ---
 
-###  Vícejazyčná Podpora
+### 🌐 Vícejazyčná Podpora
 [English](../README.md) | [Українська](./README.ua.md) | [Русский](./README.ru.md) | [Čeština](./README.cs.md) | [한국어](./README.ko.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md)
 
 ### 📖 Kompletní Dokumentace
@@ -29,7 +29,7 @@ CodePulse je nástroj nové generace pro sledování architektonického zdraví 
 
 ---
 
-##  Rychlý Start
+## ⚡ Rychlý Start
 
 ### Instalace
 
@@ -49,7 +49,7 @@ codepulse watch .
 
 ---
 
-##  Výkon a Analytické Motory
+## 🚀 Výkon a Analytické Motory
 
 CodePulse nabízí dvě různé cesty analýzy optimalizované pro různé pracovní postupy. Budujeme komplexní systémový model celého vašeho projektu, který jde daleko za hranice standardního lintování souborů.
 
@@ -74,7 +74,7 @@ CodePulse nabízí dvě různé cesty analýzy optimalizované pro různé praco
 
 ---
 
-##  Režimy Skenování a Motory
+## 🔍 Režimy Skenování a Motory
 
 ### Výběr Motoru
 
@@ -104,26 +104,26 @@ codepulse scan . -ld
 
 ---
 
-##  Hlavní Výhody a Konkurenceschopnost
+## 🏆 Hlavní Výhody a Konkurenceschopnost
 
 CodePulse je jediný nástroj, který plynule spojuje statickou analýzu AST, analytiku fluktuace a provázanosti na základě Gitu a nativní integraci MCP pro pracovní postupy AI agentů. Optimalizováno pro moderní vývojová prostředí, odpovídá na otázky: „jak to bylo, jak to je a co dělat dál“.
 
 | Funkce | Popis |
 |---------|-------|
-| **️ Architektonický Radar** | Definujte vrstvy a automaticky zachycujte porušení hranic |
-| ** Sémantická Duplikace** | Strukturní hašování založené na AST najde identickou logiku, nejen řádky |
-| ** Přerušovač Cyklických Závislostí** | Detekujte a vizualizujte cyklické importy a smyčky závislostí |
-| ** Režim Watch v Reálném Čase** | Interaktivní TUI dashboard, který se aktualizuje při psaní kódu |
-| ** Paralelní Pipeline** | Hlavní analýza, rychlé lintery a bezpečnostní kontroly běží současně |
-| ** Chytré Cachování** | Efektivně znovupoužívá výsledky pro nezměněné soubory |
-| **️ Automatické Nastavení Linterů** | Automaticky instaluje potřebné externí lintery pro váš projekt |
-| ** Profesionální TUI/CLI** | Bohaté barvy, interaktivní vizualizace a jasná zpětná vazba |
-| ** Podpora 7 Jazyků** | Plná lokalizace pro mezinárodní vývojové týmy |
-| ** Správa Licencí** | Okamžitě generujte a ověřujte open-source licence |
+| **🏛️️ Architektonický Radar** | Definujte vrstvy a automaticky zachycujte porušení hranic |
+| **💡 Sémantická Duplikace** | Strukturní hašování založené na AST najde identickou logiku, nejen řádky |
+| **🔄 Přerušovač Cyklických Závislostí** | Detekujte a vizualizujte cyklické importy a smyčky závislostí |
+| **⚡ Režim Watch v Reálném Čase** | Interaktivní TUI dashboard, který se aktualizuje při psaní kódu |
+| **🚀 Paralelní Pipeline** | Hlavní analýza, rychlé lintery a bezpečnostní kontroly běží současně |
+| **📦 Chytré Cachování** | Efektivně znovupoužívá výsledky pro nezměněné soubory |
+| **🛠️️ Automatické Nastavení Linterů** | Automaticky instaluje potřebné externí lintery pro váš projekt |
+| **🎨 Profesionální TUI/CLI** | Bohaté barvy, interaktivní vizualizace a jasná zpětná vazba |
+| **🌐 Podpora 7 Jazyků** | Plná lokalizace pro mezinárodní vývojové týmy |
+| **📄 Správa Licencí** | Okamžitě generujte a ověřujte open-source licence |
 
 ---
 
-##  Přehled Příkazů
+## 📋 Přehled Příkazů
 
 ### Základní Příkazy
 
@@ -154,7 +154,7 @@ CodePulse je jediný nástroj, který plynule spojuje statickou analýzu AST, an
 
 ---
 
-## ️ Správa Architektury
+## 🏛️️ Správa Architektury
 
 Vynuťte strukturu a hranice svého projektu pomocí `.codepulse.json`:
 
@@ -185,7 +185,7 @@ Vynuťte strukturu a hranice svého projektu pomocí `.codepulse.json`:
 
 ---
 
-##  Systém Pluginů
+## 🔌 Systém Pluginů
 
 Rozšiřte CodePulse o vlastní pravidla analýzy přizpůsobená potřebám vašeho týmu.
 
@@ -209,11 +209,11 @@ export default class CustomQualityRule implements Rule {
 }
 ```
 
- **[Prozkoumat vývoj pluginů →](../docs/PLUGINS.md)**
+📘 **[Prozkoumat vývoj pluginů →](../docs/PLUGINS.md)**
 
 ---
 
-##  Integrace AI Agentů (MCP)
+## 🤖 Integrace AI Agentů (MCP)
 
 CodePulse obsahuje nativní **Model Context Protocol (MCP)** server, který umožňuje AI asistentům (Claude, Cursor atd.) provádět architektonickou analýzu na expertní úrovni.
 
@@ -240,7 +240,7 @@ Tento příkaz vygeneruje optimalizovaná pravidla pro různá IDE a agenty (`.c
 
 ---
 
-## ️ Integrace CI/CD
+## 🛠️️ Integrace CI/CD
 
 Automatizujte architektonické revize ve vašich GitHub workflows.
 
@@ -259,7 +259,7 @@ Automatizujte architektonické revize ve vašich GitHub workflows.
 
 ---
 
-##  Vizualizace
+## 🚀 Vizualizace
 
 <table>
   <tr>
@@ -294,7 +294,7 @@ Automatizujte architektonické revize ve vašich GitHub workflows.
 
 ---
 
-##  Lokalizace
+## 🌐 Lokalizace
 
 Plná podpora více jazyků:
 
@@ -313,7 +313,7 @@ codepulse watch . --lang de
 
 ---
 
-##  Systémové Požadavky
+## 💻 Systémové Požadavky
 
 - **Node.js**: 16.0.0+
 - **OS**: Linux, macOS, Windows
@@ -321,7 +321,7 @@ codepulse watch . --lang de
 
 ---
 
-##  Přispívání
+## 🤝 Přispívání
 
 Vítáme příspěvky! Pro začátek se prosím podívejte na naši [příručku pro přispěvatele](../CONTRIBUTING.md).
 
@@ -334,7 +334,7 @@ npm run dev -- scan .
 
 ---
 
-##  Licence
+## 📄 Licence
 
 MIT License © 2024 ArchPulse
 
@@ -342,7 +342,7 @@ MIT License © 2024 ArchPulse
 
 <div align="center">
 
-###  Líbí se vám CodePulse? Dejte nám hvězdičku na GitHubu!
+### ⭐ Líbí se vám CodePulse? Dejte nám hvězdičku na GitHubu!
 
 **archpulse**
 

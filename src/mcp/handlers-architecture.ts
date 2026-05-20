@@ -172,7 +172,7 @@ export const ARCHITECTURE_HANDLERS: Record<string, McpHandler> = {
 
 		if (dirCritical.length > 0) {
 			sections.push("");
-			sections.push(`##  Critical Nodes in this Directory`);
+			sections.push(`## ⚡ Critical Nodes in this Directory`);
 			for (const cf of dirCritical) {
 				sections.push(
 					`- **${path.basename(cf.id)}**: dependents ${cf.inDegree}, centrality ${cf.centrality}`,

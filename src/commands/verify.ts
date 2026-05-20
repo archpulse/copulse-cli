@@ -14,7 +14,7 @@ interface VerifyStep {
 
 export async function runVerify(dir: string = ".") {
 	const absDir = path.resolve(dir);
-	console.log(chalk.bold.cyan(`\n Starting Project Verification in ${absDir}`));
+	console.log(chalk.bold.cyan(`\n🔍 Starting Project Verification in ${absDir}`));
 	console.log(chalk.gray("─".repeat(50)));
 
 	const stack = detectStack(absDir);

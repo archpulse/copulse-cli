@@ -47,7 +47,7 @@ function generateTestPlan(targets: any[], result: any) {
 **Generated:** ${now}
 **Target Nodes:** ${targets.length}
 
-##  Overview
+## 🚀 Overview
 This plan identifies high-risk architectural nodes and proposes specific test scenarios to ensure system stability.
 
 ##  Priority Targets
@@ -68,7 +68,7 @@ ${targets.map(t => {
 `;
 }).join("\n")}
 
-## ️ Implementation Heuristics
+## 🛠️️ Implementation Heuristics
 1. **Mock Everything:** Since these nodes are highly coupled, use intensive mocking for outbound calls.
 2. **Fuzzing:** Use fuzz testing on the primary exported functions of these modules.
 3. **Snapshot Testing:** For God Files, use snapshot testing for large state objects.

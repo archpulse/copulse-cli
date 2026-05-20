@@ -1,16 +1,16 @@
 <div align="center">
 
-#  CodePulse CLI
+# 🔍 CodePulse CLI
 
 <img src="./logo.svg" alt="CodePulse Logo" width="120" height="120" style="filter: brightness(0) invert(1);" />
 
-###  Advanced Architectural Intelligence & Code Health Engine
+### 🚀 Advanced Architectural Intelligence & Code Health Engine
 
 **Architectural Intelligence • Semantic Modeling • Real-time Monitoring • AI-Agentic Ready**
 
 CodePulse is a next-generation architectural health engine designed for large-scale JavaScript, TypeScript, Python, and mixed-language projects. It provides deep, systemic insights into code structure, dependency risks, and evolutionary trends, enabling teams and AI agents to maintain robust and maintainable codebases with surgical precision.
 
-**v5.2 Evolution:** Featuring our new non-linear scoring model, ️ Confidence Metric, and **Architectural Ghost Mode**.
+**v5.2 Evolution:** Featuring our new non-linear scoring model, 🛡️️ Confidence Metric, and **Architectural Ghost Mode**.
 
 ![CodePulse Health](./badge.svg)
 [![NPM Version](https://img.shields.io/npm/v/@archpulse/codepulse?style=for-the-badge&color=0ea5e9)](https://www.npmjs.com/package/@archpulse/codepulse)
@@ -19,7 +19,7 @@ CodePulse is a next-generation architectural health engine designed for large-sc
 
 ---
 
-###  Multi-Language Support
+### 🌐 Multi-Language Support
 [English](./README.md) | [Українська](./translations/README.ua.md) | [Русский](./translations/README.ru.md) | [Čeština](./translations/README.cs.md) | [한국어](./translations/README.ko.md) | [Deutsch](./translations/README.de.md) | [Français](./translations/README.fr.md)
 
 ### 📖 Full Documentation
@@ -29,7 +29,7 @@ CodePulse is a next-generation architectural health engine designed for large-sc
 
 ---
 
-##  Quick Start
+## ⚡ Quick Start
 
 ### Installation
 
@@ -49,7 +49,7 @@ codepulse watch .
 
 ---
 
-##  Performance & Analysis Engines
+## 🚀 Performance & Analysis Engines
 
 CodePulse provides two distinct analysis paths optimized for different workflows. We build a comprehensive systemic model of your entire project, going far beyond standard file-based linting.
 
@@ -74,7 +74,7 @@ CodePulse provides two distinct analysis paths optimized for different workflows
 
 ---
 
-##  Scan Modes & Engines
+## 🔍 Scan Modes & Engines
 
 ### Engine Selection
 
@@ -104,26 +104,26 @@ codepulse scan . -ld
 
 ---
 
-##  Core Features & Competitive Advantage
+## 🏆 Core Features & Competitive Advantage
 
 CodePulse is the only tool that seamlessly unifies AST static analysis, Git-based churn & coupling analytics, and native MCP integration for AI-agent workflows. Optimized for modern development environments, it answers 'how it was, how it is, and what to do next'.
 
 | Feature | Description |
 |---------|-------------|
-| **️ Architectural Radar** | Define layers and catch boundary violations automatically |
-| ** Semantic Duplication** | AST-based structural hashing finds identical logic, not just identical lines |
-| ** Circular Dependency Breaker** | Detect and visualize circular imports and dependency loops |
-| ** Real-time Watch Mode** | Interactive TUI dashboard that updates as you code |
-| ** Parallel Pipeline** | Core analysis, fast linters, and security checks run concurrently |
-| ** Smart Caching** | Efficiently reuses results from unchanged files |
-| **️ Auto Linter Setup** | Automatically installs required external linters for your project |
-| ** Professional TUI/CLI** | Rich colors, interactive visualizations, and clear feedback |
-| ** 7-Language Support** | Full localization for global development teams |
-| ** License Management** | Instantly generate and verify open-source licenses |
+| **🏛️️ Architectural Radar** | Define layers and catch boundary violations automatically |
+| **💡 Semantic Duplication** | AST-based structural hashing finds identical logic, not just identical lines |
+| **🔄 Circular Dependency Breaker** | Detect and visualize circular imports and dependency loops |
+| **⚡ Real-time Watch Mode** | Interactive TUI dashboard that updates as you code |
+| **🚀 Parallel Pipeline** | Core analysis, fast linters, and security checks run concurrently |
+| **📦 Smart Caching** | Efficiently reuses results from unchanged files |
+| **🛠️️ Auto Linter Setup** | Automatically installs required external linters for your project |
+| **🎨 Professional TUI/CLI** | Rich colors, interactive visualizations, and clear feedback |
+| **🌐 7-Language Support** | Full localization for global development teams |
+| **📄 License Management** | Instantly generate and verify open-source licenses |
 
 ---
 
-##  Command Reference
+## 📋 Command Reference
 
 ### Primary Commands
 
@@ -154,7 +154,7 @@ CodePulse is the only tool that seamlessly unifies AST static analysis, Git-base
 
 ---
 
-## ️ Architecture Governance
+## 🏛️️ Architecture Governance
 
 Enforce your project's structure and boundaries using `.codepulse.json`:
 
@@ -185,7 +185,7 @@ Enforce your project's structure and boundaries using `.codepulse.json`:
 
 ---
 
-##  Plugin System
+## 🔌 Plugin System
 
 Extend CodePulse with custom analysis rules tailored to your team's needs.
 
@@ -209,11 +209,11 @@ export default class CustomQualityRule implements Rule {
 }
 ```
 
- **[Explore Plugin Development →](./docs/PLUGINS.md)**
+📘 **[Explore Plugin Development →](./docs/PLUGINS.md)**
 
 ---
 
-##  AI-Agent Integration (MCP)
+## 🤖 AI-Agent Integration (MCP)
 
 CodePulse features a native **Model Context Protocol (MCP)** server, enabling AI assistants (Claude, Cursor, etc.) to perform expert-level architectural analysis.
 
@@ -240,7 +240,7 @@ This command generates optimized rules for various IDEs and agents (`.cursorrule
 
 ---
 
-## ️ CI/CD Integration
+## 🛠️️ CI/CD Integration
 
 Automate architectural reviews in your GitHub workflows.
 
@@ -259,7 +259,7 @@ Automate architectural reviews in your GitHub workflows.
 
 ---
 
-##  Visualizations
+## 🚀 Visualizations
 
 <table>
   <tr>
@@ -294,7 +294,7 @@ Automate architectural reviews in your GitHub workflows.
 
 ---
 
-##  Localization
+## 🌐 Localization
 
 Full support for multiple languages:
 
@@ -313,7 +313,7 @@ codepulse watch . --lang de
 
 ---
 
-##  System Requirements
+## 💻 System Requirements
 
 - **Node.js**: 16.0.0+
 - **OS**: Linux, macOS, Windows
@@ -321,7 +321,7 @@ codepulse watch . --lang de
 
 ---
 
-##  Contributing
+## 🤝 Contributing
 
 We welcome contributions! Please see our [Contributing Guide](./CONTRIBUTING.md) to get started.
 
@@ -334,7 +334,7 @@ npm run dev -- scan .
 
 ---
 
-##  License
+## 📄 License
 
 MIT License © 2024 ArchPulse
 
@@ -342,7 +342,7 @@ MIT License © 2024 ArchPulse
 
 <div align="center">
 
-###  Love CodePulse? Give us a star on GitHub!
+### ⭐ Love CodePulse? Give us a star on GitHub!
 
 **archpulse**
 

@@ -1,4 +1,4 @@
-#  CodePulse: Architectural Performance Benchmarks
+# 🚀 CodePulse: Architectural Performance Benchmarks
 
 CodePulse is not just a linter; it is an **Architectural Intelligence Platform**. While standard linters (ESLint) focus on surface-level syntax, CodePulse performs deep structural analysis, dependency mapping, and historical risk assessment.
 
@@ -29,7 +29,7 @@ We use traditional static linting as a performance baseline to demonstrate the e
 > - **Methodology**: 5-run average, cold runs.
 > - **Hardware**: CPU: Intel i3-1005G1 | RAM: 8GB | OS: Linux.
 
-##  Intelligence Capabilities Matrix
+## 💡 Intelligence Capabilities Matrix
 
 | Feature | ESLint | CodePulse | Why it matters |
 |:---|:---:|:---:|:---|

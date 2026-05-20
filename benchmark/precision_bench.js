@@ -63,7 +63,7 @@ async function runBenchmark(name, command, args, iterations = 3) {
 }
 
 async function run() {
-    console.log(' Starting Explicit Engine Benchmark...');
+    console.log('🚀 Starting Explicit Engine Benchmark...');
     const iterations = 3;
     const testProject = 'benchmark/test-project';
     

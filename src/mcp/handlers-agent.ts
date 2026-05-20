@@ -206,7 +206,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 			}
 
 			const sections: string[] = [];
-			sections.push("#  Project Memories");
+			sections.push("# 💡 Project Memories");
 			sections.push("The following contextual/architectural facts were recorded previously:");
 			sections.push("");
 			for (const m of memories) {
@@ -286,7 +286,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 		});
 
 		const sections: string[] = [];
-		sections.push("# ️ Claude Context Optimization");
+		sections.push("# 🛠️️ Claude Context Optimization");
 		sections.push(`Goal: "${goal}"`);
 		sections.push("");
 		sections.push("To stay within token limits and maintain focus, I recommend focusing ONLY on these files first:");
@@ -302,7 +302,7 @@ export const AGENT_HANDLERS: Record<string, McpHandler> = {
 		}
 
 		sections.push("");
-		sections.push(" Tip: Use `get_file_context` on these files to understand their internal structure before editing.");
+		sections.push("💡 Tip: Use `get_file_context` on these files to understand their internal structure before editing.");
 
 		return {
 			content: [{ type: "text", text: sections.join("\n") }],

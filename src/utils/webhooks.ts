@@ -126,7 +126,7 @@ function buildWebhookContext(
 	const gitInfo = getGitInfo(dir);
 	const projectName = path.basename(dir);
 
-	const risksText = `• ️ God Files: ${result.godFiles.length}
+	const risksText = `• 🏛️️ God Files: ${result.godFiles.length}
 •  Circular Dependencies: ${result.circularDependencies.length}
 •  Critical Central Nodes: ${result.criticalFiles.length}
 •  Dead Exports: ${result.deadExports.length}

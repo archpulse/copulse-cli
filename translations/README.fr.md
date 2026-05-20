@@ -1,16 +1,16 @@
 <div align="center">
 
-#  CodePulse CLI
+# 🔍 CodePulse CLI
 
 <img src="../logo.svg" alt="CodePulse Logo" width="120" height="120" style="filter: brightness(0) invert(1);" />
 
-###  Moteur d'Intelligence Architecturale & de Santé du Code
+### 🚀 Moteur d'Intelligence Architecturale & de Santé du Code
 
 **Intelligence Architecturale • Modélisation Sémantique • Surveillance en Temps Réel • Prêt pour les Agents IA**
 
 CodePulse est un moteur de santé architecturale de nouvelle génération conçu pour les projets JavaScript, TypeScript, Python et multilingues de grande envergure. Il fournit des informations systémiques approfondies sur la structure du code, les risques de dépendance et les tendances évolutives, permettant aux équipes et aux agents IA de maintenir des bases de code robustes avec une précision chirurgicale.
 
-**Évolution v5.2 :** Découvrez notre nouveau modèle de notation non linéaire, la métrique de confiance ️ Confidence Metric et le **Mode Fantôme Architectural (Ghost Mode)**.
+**Évolution v5.2 :** Découvrez notre nouveau modèle de notation non linéaire, la métrique de confiance 🛡️️ Confidence Metric et le **Mode Fantôme Architectural (Ghost Mode)**.
 
 ![CodePulse Health](../badge.svg)
 [![NPM Version](https://img.shields.io/npm/v/@archpulse/codepulse?style=for-the-badge&color=0ea5e9)](https://www.npmjs.com/package/@archpulse/codepulse)
@@ -19,7 +19,7 @@ CodePulse est un moteur de santé architecturale de nouvelle génération conçu
 
 ---
 
-###  Support Multilingue
+### 🌐 Support Multilingue
 [English](../README.md) | [Українська](./README.ua.md) | [Русский](./README.ru.md) | [Čeština](./README.cs.md) | [한국어](./README.ko.md) | [Deutsch](./README.de.md) | [Français](./README.fr.md)
 
 ### 📖 Documentation Complète
@@ -29,7 +29,7 @@ CodePulse est un moteur de santé architecturale de nouvelle génération conçu
 
 ---
 
-##  Démarrage Rapide
+## ⚡ Démarrage Rapide
 
 ### Installation
 
@@ -49,7 +49,7 @@ codepulse watch .
 
 ---
 
-##  Performance & Moteurs d'Analyse
+## 🚀 Performance & Moteurs d'Analyse
 
 CodePulse propose deux voies d'analyse distinctes optimisées pour différents flux de travail. Nous construisons un modèle systémique complet de l'ensemble de votre projet, allant bien au-delà du linting standard par fichier.
 
@@ -74,7 +74,7 @@ CodePulse propose deux voies d'analyse distinctes optimisées pour différents f
 
 ---
 
-##  Modes de Scan & Moteurs
+## 🔍 Modes de Scan & Moteurs
 
 ### Sélection du Moteur
 
@@ -104,26 +104,26 @@ codepulse scan . -ld
 
 ---
 
-##  Avantages Clés & Compétitivité
+## 🏆 Avantages Clés & Compétitivité
 
 CodePulse est le seul outil qui unit de manière transparente l'analyse statique AST, l'analytique de turn-over et de couplage basée sur Git, et l'intégration native MCP pour les flux de travail des agents IA. Optimisé pour les environnements de développement modernes, il répond à : "comment c'était, comment c'est, et que faire ensuite".
 
 | Fonctionnalité | Description |
 |----------------|-------------|
-| **️ Radar Architectural** | Définissez des couches et détectez automatiquement les violations de frontières |
-| ** Duplication Sémantique** | Le hachage structurel basé sur l'AST trouve la logique identique, pas seulement les lignes |
-| ** Briseur de Dépendances Cycliques** | Détectez et visualisez les imports circulaires et les boucles de dépendance |
-| ** Mode Watch en Temps Réel** | Tableau de bord TUI interactif qui se met à jour pendant que vous codez |
-| ** Pipeline Parallèle** | L'analyse de base, les linters rapides et les tests de sécurité s'exécutent simultanément |
-| ** Mise en cache Intelligente** | Réutilise efficacement les résultats des fichiers non modifiés |
-| **️ Auto-configuration Linter** | Installe automatiquement les linters externes requis pour votre projet |
-| ** TUI/CLI Professionnel** | Couleurs riches, visualisations interactives et retours clairs |
-| ** Support 7 Langues** | Localisation complète pour les équipes de développement mondiales |
-| ** Gestion des Licences** | Générez et vérifiez instantanément des licences open-source |
+| **🏛️️ Radar Architectural** | Définissez des couches et détectez automatiquement les violations de frontières |
+| **💡 Duplication Sémantique** | Le hachage structurel basé sur l'AST trouve la logique identique, pas seulement les lignes |
+| **🔄 Briseur de Dépendances Cycliques** | Détectez et visualisez les imports circulaires et les boucles de dépendance |
+| **⚡ Mode Watch en Temps Réel** | Tableau de bord TUI interactif qui se met à jour pendant que vous codez |
+| **🚀 Pipeline Parallèle** | L'analyse de base, les linters rapides et les tests de sécurité s'exécutent simultanément |
+| **📦 Mise en cache Intelligente** | Réutilise efficacement les résultats des fichiers non modifiés |
+| **🛠️️ Auto-configuration Linter** | Installe automatiquement les linters externes requis pour votre projet |
+| **🎨 TUI/CLI Professionnel** | Couleurs riches, visualisations interactives et retours clairs |
+| **🌐 Support 7 Langues** | Localisation complète pour les équipes de développement mondiales |
+| **📄 Gestion des Licences** | Générez et vérifiez instantanément des licences open-source |
 
 ---
 
-##  Référence des Commandes
+## 📋 Référence des Commandes
 
 ### Commandes Principales
 
@@ -154,7 +154,7 @@ CodePulse est le seul outil qui unit de manière transparente l'analyse statique
 
 ---
 
-## ️ Gouvernance Architecturale
+## 🏛️️ Gouvernance Architecturale
 
 Appliquez la structure et les frontières de votre projet via `.codepulse.json` :
 
@@ -185,7 +185,7 @@ Appliquez la structure et les frontières de votre projet via `.codepulse.json` 
 
 ---
 
-##  Système de Plugins
+## 🔌 Système de Plugins
 
 Étendez CodePulse avec des règles d'analyse personnalisées adaptées aux besoins de votre équipe.
 
@@ -209,11 +209,11 @@ export default class CustomQualityRule implements Rule {
 }
 ```
 
- **[Explorer le Développement de Plugins →](../docs/PLUGINS.md)**
+📘 **[Explorer le Développement de Plugins →](../docs/PLUGINS.md)**
 
 ---
 
-##  Intégration Agents IA (MCP)
+## 🤖 Intégration Agents IA (MCP)
 
 CodePulse dispose d'un serveur **Model Context Protocol (MCP)** natif, permettant aux assistants IA (Claude, Cursor, etc.) d'effectuer des analyses architecturales de niveau expert.
 
@@ -240,7 +240,7 @@ Cette commande génère des règles optimisées pour divers IDE et agents (`.cur
 
 ---
 
-## ️ Intégration CI/CD
+## 🛠️️ Intégration CI/CD
 
 Automatisez les revues architecturales dans vos flux de travail GitHub.
 
@@ -259,7 +259,7 @@ Automatisez les revues architecturales dans vos flux de travail GitHub.
 
 ---
 
-##  Visualisations
+## 🚀 Visualisations
 
 <table>
   <tr>
@@ -294,7 +294,7 @@ Automatisez les revues architecturales dans vos flux de travail GitHub.
 
 ---
 
-##  Localisation
+## 🌐 Localisation
 
 Support complet pour plusieurs langues :
 
@@ -313,7 +313,7 @@ codepulse watch . --lang de
 
 ---
 
-##  Configuration Requise
+## 💻 Configuration Requise
 
 - **Node.js**: 16.0.0+
 - **OS**: Linux, macOS, Windows
@@ -321,7 +321,7 @@ codepulse watch . --lang de
 
 ---
 
-##  Contribuer
+## 🤝 Contribuer
 
 Les contributions sont les bienvenues ! Veuillez consulter notre [Guide de Contribution](../CONTRIBUTING.md) pour commencer.
 
@@ -334,7 +334,7 @@ npm run dev -- scan .
 
 ---
 
-##  Licence
+## 📄 Licence
 
 MIT License © 2024 ArchPulse
 
@@ -342,7 +342,7 @@ MIT License © 2024 ArchPulse
 
 <div align="center">
 
-###  Vous aimez CodePulse ? Donnez-nous une étoile sur GitHub !
+### ⭐ Vous aimez CodePulse ? Donnez-nous une étoile sur GitHub !
 
 **archpulse**
 

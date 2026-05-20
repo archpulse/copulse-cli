@@ -1,4 +1,4 @@
-#  CodePulse Architectural Audit Report
+# 🔍 CodePulse Architectural Audit Report
 
 **Date:** 2026-05-20T13:11:59.027Z
 **Project Health Score:** 98/100
@@ -6,9 +6,9 @@
 ##  Executive Summary
 The project architecture is in excellent shape. It follows modular principles with low coupling and clear boundaries.
 
-## ️ Architectural Landmarks
+## 🏛️️ Architectural Landmarks
 
-### ️ Critical Nodes (High Centrality)
+### 🛡️️ Critical Nodes (High Centrality)
 These files are the most "important" in your project. A bug here will likely break multiple systems.
 
 
@@ -16,11 +16,11 @@ These files are the most "important" in your project. A bug here will likely bre
 These files are doing too much and should be considered for decomposition.
 
 
-###  Circular Dependencies
+### 🔄 Circular Dependencies
 Circular dependencies make code harder to reason about and can cause runtime issues.
 
 
-##  Recommended Actions
+## 🚀 Recommended Actions
 1. Architecture is clean from cycles.
 2. No God Files detected. Good job!
 3. Maintain current modularity.

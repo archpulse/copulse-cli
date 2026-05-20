@@ -326,10 +326,10 @@ export async function runTuiConfig() {
 				name: "action",
 				message: `What would you like to do with '${prompt.name}'?`,
 				choices: [
-					{ name: " Set as Default", value: "set_default" },
+					{ name: "⭐ Set as Default", value: "set_default" },
 					{ name: " Change/Edit", value: "edit" },
 					{ name: "️  Delete", value: "delete", disabled: isBuiltIn ? "Built-in prompts cannot be deleted" : false },
-					{ name: " Apply to Agent", value: "apply" },
+					{ name: "🚀 Apply to Agent", value: "apply" },
 					{ name: " Back", value: "back" },
 				],
 			},

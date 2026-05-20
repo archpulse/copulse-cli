@@ -980,6 +980,64 @@ export async function runWatch(dir: string, opts: any = {}) {
 		return null;
 	};
 
+	const navigateFocus = (dir: "up" | "down" | "left" | "right") => {
+		const startKey = (screen.focused === panels.cocpitInput) ? "cocpit" : (activePanelKey || "cocpit");
+
+		if (screen.focused === panels.cocpitInput) {
+			if (typeof (panels.cocpitInput as any)._done === "function") {
+				// Cancel input to return keys back to global
+				panels.cocpitInput.cancel();
+			}
+		}
+
+		const current = panelLayouts[startKey];
+		if (!current) return;
+
+		const currentCenterRow = current.row + current.rowSpan / 2;
+		const currentCenterCol = current.col + current.colSpan / 2;
+
+		let bestKey: string | null = null;
+		let minDistance = Infinity;
+
+		for (const key of panelKeys) {
+			if (key === startKey) continue;
+			const layout = panelLayouts[key];
+			if (!layout || layout.isClosed) continue;
+
+			const centerRow = layout.row + layout.rowSpan / 2;
+			const centerCol = layout.col + layout.colSpan / 2;
+
+			let isValid = false;
+			if (dir === "right") {
+				isValid = centerCol > currentCenterCol + 0.1;
+			} else if (dir === "left") {
+				isValid = centerCol < currentCenterCol - 0.1;
+			} else if (dir === "down") {
+				isValid = centerRow > currentCenterRow + 0.1;
+			} else if (dir === "up") {
+				isValid = centerRow < currentCenterRow - 0.1;
+			}
+
+			if (isValid) {
+				const dRow = centerRow - currentCenterRow;
+				const dCol = centerCol - currentCenterCol;
+				const distance = dRow * dRow + dCol * dCol;
+				if (distance < minDistance) {
+					minDistance = distance;
+					bestKey = key;
+				}
+			}
+		}
+
+		if (bestKey) {
+			setActivePanel(bestKey);
+		} else {
+			if (startKey === "cocpit") {
+				setActivePanel("cocpit");
+			}
+		}
+	};
+
 	const closePanel = (key: string) => {
 		const layout = panelLayouts[key];
 		if (!layout) return;
@@ -1255,7 +1313,10 @@ export async function runWatch(dir: string, opts: any = {}) {
 			if (typeof (panels.cocpitInput as any)._done === "function") {
 				panels.cocpitInput.cancel();
 			}
-			setActivePanel("cocpit");
+			const nextKey = findNextVisiblePanel(panelKeys.indexOf("cocpit") + 1);
+			if (nextKey) {
+				setActivePanel(nextKey);
+			}
 			return;
 		}
 		// Unfocus any terminal
@@ -1345,6 +1406,11 @@ export async function runWatch(dir: string, opts: any = {}) {
 		// M-pageup (Alt+PageUp) always scrolls the viewport.
 		// Plain PageUp only scrolls if NOT focused on a terminal.
 		if (key.name === "pageup" && !key.meta) {
+			if (activePanelKey === "cocpit" || screen.focused === panels.cocpitInput) {
+				panels.cocpitLog.scroll(-5);
+				screen.render();
+				return;
+			}
 			for (const k of panelKeys) {
 				if (panelLayouts[k]?.isTerminal && screen.focused === widgets[k]) return;
 			}
@@ -1356,6 +1422,11 @@ export async function runWatch(dir: string, opts: any = {}) {
 
 	screen.key(["pagedown", "M-pagedown"], (_ch: string, key: any) => {
 		if (key.name === "pagedown" && !key.meta) {
+			if (activePanelKey === "cocpit" || screen.focused === panels.cocpitInput) {
+				panels.cocpitLog.scroll(5);
+				screen.render();
+				return;
+			}
 			for (const k of panelKeys) {
 				if (panelLayouts[k]?.isTerminal && screen.focused === widgets[k]) return;
 			}
@@ -1365,15 +1436,32 @@ export async function runWatch(dir: string, opts: any = {}) {
 		applyLayouts();
 	});
 
-	// Universal "Forced Viewport Scroll" with Alt + Arrows
-	screen.key(["M-up", "M-down"], (_ch: string, key: any) => {
+	// Universal Pane Navigation with Alt + Arrows (M-up, M-down, M-left, M-right)
+	screen.key(["M-up", "M-down", "M-left", "M-right"], (_ch: string, key: any) => {
 		if (key.name === "up") {
-			viewportRowOffset = Math.max(0, viewportRowOffset - 1);
-		} else {
-			viewportRowOffset = Math.max(0, viewportRowOffset + 1);
+			navigateFocus("up");
+		} else if (key.name === "down") {
+			navigateFocus("down");
+		} else if (key.name === "left") {
+			navigateFocus("left");
+		} else if (key.name === "right") {
+			navigateFocus("right");
 		}
-		updateStatusBar(activePanelKey);
-		applyLayouts();
+	});
+
+	// Up / Down arrow keys scroll cockpit terminal when active
+	screen.key(["up"], () => {
+		if (activePanelKey === "cocpit" || screen.focused === panels.cocpitInput) {
+			panels.cocpitLog.scroll(-1);
+			screen.render();
+		}
+	});
+
+	screen.key(["down"], () => {
+		if (activePanelKey === "cocpit" || screen.focused === panels.cocpitInput) {
+			panels.cocpitLog.scroll(1);
+			screen.render();
+		}
 	});
 
 	screen.key(["S-pageup"], () => {

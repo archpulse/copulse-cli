@@ -88,6 +88,7 @@ const SUPPORTED_EXTENSIONS = [
 	".js",
 	".jsx",
 	".py",
+	".rs",
 	".java",
 	".cpp",
 	".c",

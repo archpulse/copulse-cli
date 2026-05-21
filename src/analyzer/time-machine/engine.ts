@@ -31,6 +31,7 @@ const SUPPORTED_EXTENSIONS = new Set([
 	".js",
 	".jsx",
 	".py",
+	".rs",
 	".java",
 	".cpp",
 	".c",

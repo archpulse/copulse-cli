@@ -24,6 +24,7 @@ function createModuleMap(files: FileNode[]): Map<string, string> {
 function processFileImports(
 	file: FileNode,
 	isPython: boolean,
+	isRust: boolean,
 	filePathSet: Set<string>,
 	moduleNameMap: Map<string, string>,
 	baseDir: string,
@@ -32,7 +33,13 @@ function processFileImports(
 ) {
 	for (const imp of file.imports) {
 		let resolved: string | null = null;
-		if (imp.startsWith(".") || imp.startsWith("@/")) {
+		if (isRust) {
+			if (imp.startsWith("super::") || imp.startsWith("self::")) {
+				resolved = resolveRustRelative(file.path, imp, filePathSet, baseDir);
+			} else {
+				resolved = resolveRustAbsolute(imp, moduleNameMap);
+			}
+		} else if (imp.startsWith(".") || imp.startsWith("@/")) {
 			resolved = resolveRelative(
 				file.path,
 				imp,
@@ -129,9 +136,11 @@ export function buildGraph(
 
 	for (const file of files) {
 		const isPython = file.path.endsWith(".py");
+		const isRust = file.path.endsWith(".rs");
 		processFileImports(
 			file,
 			isPython,
+			isRust,
 			filePathSet,
 			moduleNameMap,
 			baseDir,
@@ -222,6 +231,57 @@ function resolvePythonAbsolute(
 	const firstPart = importStr.split(".")[0];
 	if (moduleNameMap.has(firstPart)) return moduleNameMap.get(firstPart)!;
 
+	return null;
+}
+
+function resolveRustAbsolute(
+	importStr: string,
+	moduleNameMap: Map<string, string>,
+): string | null {
+	let cleanImport = importStr.replace(/^crate::/, "");
+	const parts = cleanImport.split("::");
+	const firstPart = parts[0]?.trim();
+	if (!firstPart) return null;
+
+	if (moduleNameMap.has(firstPart)) return moduleNameMap.get(firstPart)!;
+	
+	const srcPrefixed = `src/${firstPart}`;
+	if (moduleNameMap.has(srcPrefixed)) return moduleNameMap.get(srcPrefixed)!;
+
+	return null;
+}
+
+function resolveRustRelative(
+	fromFile: string,
+	importPath: string,
+	filePathSet: Set<string>,
+	baseDir: string,
+): string | null {
+	if (importPath.startsWith("super::")) {
+		const isModFile = fromFile.endsWith("mod.rs") || fromFile.endsWith("lib.rs") || fromFile.endsWith("main.rs");
+		const dir = isModFile ? path.dirname(path.dirname(fromFile)) : path.dirname(fromFile);
+		const rest = importPath.slice(7).split("::")[0];
+		if (!rest || rest === "super") return null;
+
+		const resolvedBase = path.resolve(dir, rest);
+		for (const ext of [".rs", ""]) {
+			if (filePathSet.has(resolvedBase + ext)) return resolvedBase + ext;
+			const modRs = path.join(resolvedBase, `mod${ext}`);
+			if (filePathSet.has(modRs)) return modRs;
+		}
+	} else if (importPath.startsWith("self::")) {
+		const isModFile = fromFile.endsWith("mod.rs") || fromFile.endsWith("lib.rs") || fromFile.endsWith("main.rs");
+		const dir = isModFile ? path.dirname(fromFile) : fromFile.replace(/\.rs$/i, "");
+		const rest = importPath.slice(6).split("::")[0];
+		if (!rest) return null;
+
+		const resolvedBase = path.resolve(dir, rest);
+		for (const ext of [".rs", ""]) {
+			if (filePathSet.has(resolvedBase + ext)) return resolvedBase + ext;
+			const modRs = path.join(resolvedBase, `mod${ext}`);
+			if (filePathSet.has(modRs)) return modRs;
+		}
+	}
 	return null;
 }
 

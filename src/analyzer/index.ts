@@ -173,6 +173,7 @@ function getScanOptions(dir: string, config: ProjectConfig): ScanOptions {
 			".js",
 			".jsx",
 			".py",
+			".rs",
 			".java",
 			".cpp",
 			".c",

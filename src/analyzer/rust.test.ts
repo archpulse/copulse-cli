@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyzeRustFile } from "./rust";
+import { buildGraph } from "./graph";
+import { detectStack, getVerifySteps } from "../commands/verify";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -79,9 +81,80 @@ fn complex_fn(x: Option<i32>) {
 			if (result) {
 				const fnNode = result.functions[0];
 				// complexity: 1 (base) + 1 (match) + 3 (match arms =>) + 1 (if in arm) = 6
-				// In our implementation: 1 + 1 (match) + 3 (=>) + 1 (if) = 6
 				expect(fnNode.complexity).toBe(6);
 			}
+		} finally {
+			fs.rmSync(tmpDir, { recursive: true, force: true });
+		}
+	});
+
+	it("should resolve absolute and relative imports and build correct dependency graph for Rust", () => {
+		const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "codepulse-rust-graph-"));
+		const mainPath = path.join(tmpDir, "main.rs");
+		const utilsPath = path.join(tmpDir, "utils.rs");
+		const dbPath = path.join(tmpDir, "db.rs");
+
+		fs.writeFileSync(mainPath, `
+use crate::utils::helper;
+use crate::db::connection;
+fn main() {}
+`);
+		fs.writeFileSync(utilsPath, `
+use super::db::connection;
+pub fn helper() {}
+`);
+		fs.writeFileSync(dbPath, `
+pub fn connection() {}
+`);
+
+		try {
+			const mainNode = analyzeRustFile(mainPath, tmpDir);
+			const utilsNode = analyzeRustFile(utilsPath, tmpDir);
+			const dbNode = analyzeRustFile(dbPath, tmpDir);
+
+			expect(mainNode).not.toBeNull();
+			expect(utilsNode).not.toBeNull();
+			expect(dbNode).not.toBeNull();
+
+			if (mainNode && utilsNode && dbNode) {
+				const files = [mainNode, utilsNode, dbNode];
+				const graphResult = buildGraph(files, tmpDir);
+
+				// Verify dependency edges
+				const edges = graphResult.edges;
+				
+				// main.rs imports utils.rs and db.rs
+				const mainToUtils = edges.find(e => e.from === mainPath && e.to === utilsPath);
+				const mainToDb = edges.find(e => e.from === mainPath && e.to === dbPath);
+				
+				// utils.rs imports db.rs via super::db::connection
+				const utilsToDb = edges.find(e => e.from === utilsPath && e.to === dbPath);
+
+				expect(mainToUtils).toBeDefined();
+				expect(mainToDb).toBeDefined();
+				expect(utilsToDb).toBeDefined();
+			}
+		} finally {
+			fs.rmSync(tmpDir, { recursive: true, force: true });
+		}
+	});
+
+	it("should detect Rust stack and return appropriate verification steps", () => {
+		const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "codepulse-rust-verify-"));
+		fs.writeFileSync(path.join(tmpDir, "Cargo.toml"), `
+[package]
+name = "test_project"
+version = "0.1.0"
+`);
+
+		try {
+			const stack = detectStack(tmpDir);
+			expect(stack).toBe("rust");
+
+			const steps = getVerifySteps(tmpDir, stack);
+			expect(steps.some(s => s.name.includes("cargo check"))).toBe(true);
+			expect(steps.some(s => s.name.includes("cargo clippy"))).toBe(true);
+			expect(steps.some(s => s.name.includes("cargo build"))).toBe(true);
 		} finally {
 			fs.rmSync(tmpDir, { recursive: true, force: true });
 		}

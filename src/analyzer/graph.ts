@@ -25,6 +25,7 @@ function processFileImports(
 	file: FileNode,
 	isPython: boolean,
 	isRust: boolean,
+	isCpp: boolean,
 	filePathSet: Set<string>,
 	moduleNameMap: Map<string, string>,
 	baseDir: string,
@@ -39,6 +40,8 @@ function processFileImports(
 			} else {
 				resolved = resolveRustAbsolute(imp, moduleNameMap);
 			}
+		} else if (isCpp) {
+			resolved = resolveCpp(file.path, imp, filePathSet, baseDir);
 		} else if (imp.startsWith(".") || imp.startsWith("@/")) {
 			resolved = resolveRelative(
 				file.path,
@@ -137,10 +140,12 @@ export function buildGraph(
 	for (const file of files) {
 		const isPython = file.path.endsWith(".py");
 		const isRust = file.path.endsWith(".rs");
+		const isCpp = /\.(cpp|cc|cxx|c|hpp|h|hh|hxx)$/i.test(file.path);
 		processFileImports(
 			file,
 			isPython,
 			isRust,
+			isCpp,
 			filePathSet,
 			moduleNameMap,
 			baseDir,
@@ -282,6 +287,37 @@ function resolveRustRelative(
 			if (filePathSet.has(modRs)) return modRs;
 		}
 	}
+	return null;
+}
+
+function resolveCpp(
+	fromFile: string,
+	importPath: string,
+	filePathSet: Set<string>,
+	baseDir: string,
+): string | null {
+	const cleanPath = importPath.trim();
+	
+	// 1. Try relative to the current file's directory
+	const dir = path.dirname(fromFile);
+	const relativeAttempt = path.resolve(dir, cleanPath);
+	if (filePathSet.has(relativeAttempt)) return relativeAttempt;
+
+	// 2. Try relative to baseDir
+	const baseAttempt = path.resolve(baseDir, cleanPath);
+	if (filePathSet.has(baseAttempt)) return baseAttempt;
+
+	// 3. Try standard include folders
+	const includePaths = [
+		path.join(baseDir, "include"),
+		path.join(baseDir, "src"),
+		path.join(baseDir, "src", "include"),
+	];
+	for (const incDir of includePaths) {
+		const attempt = path.resolve(incDir, cleanPath);
+		if (filePathSet.has(attempt)) return attempt;
+	}
+
 	return null;
 }
 

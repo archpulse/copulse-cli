@@ -93,16 +93,34 @@ export async function runVerify(dir: string = ".") {
 	}
 }
 
+function isCommandAvailable(cmd: string): boolean {
+	try {
+		const platform = process.platform;
+		execSync(
+			platform === "win32"
+				? `where ${cmd}`
+				: `command -v ${cmd}`,
+			{ stdio: "ignore" },
+		);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 export function detectStack(dir: string) {
 	const hasPkgJson = fs.existsSync(path.join(dir, "package.json"));
 	const hasTsConfig = fs.existsSync(path.join(dir, "tsconfig.json"));
 	const hasPyProject = fs.existsSync(path.join(dir, "pyproject.toml"));
 	const hasCargoToml = fs.existsSync(path.join(dir, "Cargo.toml"));
+	const hasCMake = fs.existsSync(path.join(dir, "CMakeLists.txt"));
+	const hasMakefile = fs.existsSync(path.join(dir, "Makefile"));
 	
 	if (hasPkgJson && hasTsConfig) return "typescript-node";
 	if (hasPkgJson) return "javascript-node";
 	if (hasPyProject) return "python";
 	if (hasCargoToml) return "rust";
+	if (hasCMake || hasMakefile) return "cpp";
 	return "unknown";
 }
 
@@ -141,6 +159,16 @@ export function getVerifySteps(dir: string, stack: string): VerifyStep[] {
 		steps.push({ name: "Typecheck (cargo check)", command: "cargo check", description: "Verify type/compilation errors quickly" });
 		steps.push({ name: "Lint (cargo clippy)", command: "cargo clippy -- -D warnings", description: "Rust linting with clippy" });
 		steps.push({ name: "Build (cargo build)", command: "cargo build", description: "Verify build completion" });
+	} else if (stack === "cpp") {
+		if (fs.existsSync(path.join(dir, "CMakeLists.txt"))) {
+			steps.push({ name: "CMake Configure", command: "cmake -B build", description: "Configure CMake build" });
+			steps.push({ name: "CMake Build", command: "cmake --build build", description: "Build CMake project" });
+		} else if (fs.existsSync(path.join(dir, "Makefile"))) {
+			steps.push({ name: "Make Build", command: "make", description: "Compile using Makefile" });
+		}
+		if (isCommandAvailable("cppcheck")) {
+			steps.push({ name: "Lint (Cppcheck)", command: "cppcheck --enable=warning --quiet .", description: "C/C++ linting with cppcheck" });
+		}
 	}
 
 	return steps;
@@ -175,7 +203,9 @@ async function runImpactedTests(dir: string): Promise<{ total: number; failed: n
 	// 4. Find test files among impacted
 	const stack = detectStack(dir);
 	const testFiles = [...impacted].filter(f => 
-		f.includes(".test.") || f.includes(".spec.") || f.includes("/tests/") || f.includes("/test/") || (stack === "rust" && f.endsWith(".rs"))
+		f.includes(".test.") || f.includes(".spec.") || f.includes("/tests/") || f.includes("/test/") || 
+		(stack === "rust" && f.endsWith(".rs")) ||
+		(stack === "cpp" && /\.(cpp|cc|cxx|c|hpp|h|hh|hxx)$/i.test(f))
 	).map(f => path.relative(dir, f));
 
 	if (testFiles.length === 0) return { total: 0, failed: 0, output: "" };
@@ -184,6 +214,22 @@ async function runImpactedTests(dir: string): Promise<{ total: number; failed: n
 	if (stack === "rust") {
 		try {
 			const cmd = `cargo test`;
+			const output = execSync(cmd, { cwd: dir, stdio: "pipe" }).toString();
+			return { total: testFiles.length, failed: 0, output };
+		} catch (error: any) {
+			return { 
+				total: testFiles.length, 
+				failed: 1, 
+				output: error.stderr?.toString() || error.stdout?.toString() || error.message 
+			};
+		}
+	}
+
+	if (stack === "cpp") {
+		try {
+			const cmd = fs.existsSync(path.join(dir, "CMakeLists.txt"))
+				? "ctest --test-dir build"
+				: "make test";
 			const output = execSync(cmd, { cwd: dir, stdio: "pipe" }).toString();
 			return { total: testFiles.length, failed: 0, output };
 		} catch (error: any) {

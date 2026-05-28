@@ -6,6 +6,7 @@ import type { FileNode, FunctionNode } from "../types/analysis";
 import { analyzeGenericFile } from "./generic";
 import { analyzePythonFile } from "./python";
 import { analyzeRustFile } from "./rust";
+import { analyzeCppFile } from "./cpp";
 import { createFileNode, initializeFileAnalysis } from "./utils";
 
 import { generateFunctionFingerprint } from "./ast-fingerprint";
@@ -13,10 +14,9 @@ import { generateFunctionFingerprint } from "./ast-fingerprint";
 const JS_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx"]);
 const PYTHON_EXTENSIONS = new Set([".py"]);
 const RUST_EXTENSIONS = new Set([".rs"]);
+const CPP_EXTENSIONS = new Set([".cpp", ".cc", ".cxx", ".c", ".hpp", ".h", ".hh", ".hxx"]);
 const GENERIC_EXTENSIONS = new Set([
 	".java",
-	".cpp",
-	".c",
 	".cs",
 	".lua",
 	".go",
@@ -36,6 +36,8 @@ export function analyzeFile(
 		return analyzePythonFile(filePath, baseDir, contentOverride);
 	if (RUST_EXTENSIONS.has(ext))
 		return analyzeRustFile(filePath, baseDir, contentOverride);
+	if (CPP_EXTENSIONS.has(ext))
+		return analyzeCppFile(filePath, baseDir, contentOverride);
 	if (GENERIC_EXTENSIONS.has(ext))
 		return analyzeGenericFile(filePath, baseDir, contentOverride);
 	if (!JS_EXTENSIONS.has(ext)) return null;

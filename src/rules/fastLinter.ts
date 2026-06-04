@@ -22,22 +22,10 @@ import {
 
 export { parseLinterJson };
 
+import { isCommandAvailable as checkCmdAvailable } from "../utils/env";
+
 function isCommandAvailable(cmd: string, rootDir: string): boolean {
-	try {
-		if (cmd === "cargo-clippy") {
-			execSync("cargo clippy --version", { stdio: "ignore" });
-			return true;
-		}
-
-		const resolved = resolveBinaryPath(cmd, rootDir);
-		if (resolved !== cmd) return true;
-
-		// If not resolved to local path, check if global cmd works
-		execSync(`${cmd} --version`, { stdio: "ignore" });
-		return true;
-	} catch {
-		return false;
-	}
+	return checkCmdAvailable(cmd, rootDir);
 }
 
 function runSyncLinterGroup(rootDir: string, context: AnalysisContext, issues: Issue[]) {

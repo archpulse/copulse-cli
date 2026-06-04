@@ -190,22 +190,11 @@ function normalizeFailureReason(
 	return text.trim() || "unknown failure";
 }
 
-export function resolveBinaryPath(cmd: string, startDir: string): string {
-	let current = startDir;
-	while (current !== path.dirname(current)) {
-		const localPath = path.join(current, "node_modules", ".bin", cmd);
-		if (fs.existsSync(localPath)) {
-			return localPath;
-		}
-		current = path.dirname(current);
-	}
+import { resolveLocalPath } from "../../utils/env";
 
-	try {
-		execSync(`${cmd} --version`, { stdio: "ignore" });
-		return cmd;
-	} catch {
-		return cmd;
-	}
+export function resolveBinaryPath(cmd: string, startDir: string): string {
+	const local = resolveLocalPath(cmd, startDir);
+	return local || cmd;
 }
 
 export interface LinterConfig {

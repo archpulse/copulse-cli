@@ -197,6 +197,7 @@ function getScanOptions(dir: string, config: ProjectConfig): ScanOptions {
 			"coverage",
 			"__pycache__",
 			".codepulse-report",
+			".codepulse-cache",
 			"*.min.js",
 			"*.test.ts",
 			"*.spec.ts",

@@ -93,19 +93,10 @@ export async function runVerify(dir: string = ".") {
 	}
 }
 
+import { isCommandAvailable as fastIsCommandAvailable } from "../utils/env";
+
 function isCommandAvailable(cmd: string): boolean {
-	try {
-		const platform = process.platform;
-		execSync(
-			platform === "win32"
-				? `where ${cmd}`
-				: `command -v ${cmd}`,
-			{ stdio: "ignore" },
-		);
-		return true;
-	} catch {
-		return false;
-	}
+	return fastIsCommandAvailable(cmd);
 }
 
 export function detectStack(dir: string) {

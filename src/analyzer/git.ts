@@ -86,30 +86,29 @@ export function getTemporalCoupling(
 ): TemporalCoupling[] {
 	const couplings: TemporalCoupling[] = [];
 	try {
-		// 1. Get list of commits
-		const commitHashes = execSync(`git log --format=%H --since="${since}"`, {
-			cwd: dir,
-			encoding: "utf-8",
-		})
-			.split("\n")
-			.filter((h) => h.length > 0);
-
 		const fileOccurrence = new Map<string, Set<string>>(); // file -> commitHashes
 		const fileTotalChanges = new Map<string, number>();
 
-		// 2. Map files to commits
-		for (const sha of commitHashes) {
-			const filesInCommit = execSync(
-				`git diff-tree --no-commit-id --name-only -r ${sha}`,
-				{ cwd: dir, encoding: "utf-8" },
-			)
-				.split("\n")
-				.filter((f) => f.length > 0);
+		// Get all commits and the files changed in them in a single command to avoid N process spawns
+		const output = execSync(
+			`git log --since="${since}" --name-only --pretty=format:"commit:%H"`,
+			{ cwd: dir, encoding: "utf-8" }
+		);
 
-			for (const file of filesInCommit) {
+		const lines = output.split("\n");
+		let currentSha = "";
+
+		for (const line of lines) {
+			const trimmed = line.trim();
+			if (!trimmed) continue;
+
+			if (trimmed.startsWith("commit:")) {
+				currentSha = trimmed.substring(7);
+			} else if (currentSha) {
+				const file = trimmed;
 				if (isExcluded(file)) continue;
 				if (!fileOccurrence.has(file)) fileOccurrence.set(file, new Set());
-				fileOccurrence.get(file)!.add(sha);
+				fileOccurrence.get(file)!.add(currentSha);
 				fileTotalChanges.set(file, (fileTotalChanges.get(file) || 0) + 1);
 			}
 		}

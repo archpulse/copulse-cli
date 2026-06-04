@@ -362,18 +362,10 @@ function getPkgName(tool: string, pm: PackageManager | null): string | null {
 	return PACKAGE_MAP[tool]?.[pm] || tool;
 }
 
+import { isCommandAvailable as fastIsCommandAvailable } from "../utils/env";
+
 function isCommandAvailable(cmd: string): boolean {
-	try {
-		if (os.platform() === "win32") {
-			// On Windows, 'where' is more reliable for PATH lookups in Node
-			execSync(`where ${cmd}`, { stdio: "ignore" });
-		} else {
-			execSync(`which ${cmd}`, { stdio: "ignore" });
-		}
-		return true;
-	} catch {
-		return false;
-	}
+	return fastIsCommandAvailable(cmd);
 }
 
 function installTool(name: string, command: string, checkCmd: string) {
